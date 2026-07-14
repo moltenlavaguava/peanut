@@ -7,7 +7,11 @@ edition = "2024"
 anyhow = "1.0"
 async-trait = "0.1.89"
 futures = "0.3"
-iced = { version = "0.14.0", features = ["tokio", "debug", "image"] }
+iced = { git = "https://github.com/iced-rs/iced", branch = "master", features = [
+    "tokio",
+    "debug",
+    "image",
+] }
 serde_json = "1.0"
 serde = { version = "1.0", features = ["derive"] }
 tokio = { version = "1", features = ["full"] }
