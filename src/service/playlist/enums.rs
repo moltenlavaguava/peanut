@@ -2,12 +2,13 @@ use std::{collections::HashSet, process::ExitStatus};
 
 use serde::{Deserialize, Serialize};
 use strum_macros::{Display, EnumString};
+use thiserror::Error;
 use tokio::sync::{mpsc, oneshot};
 use url::Url;
 
 use crate::service::{
     audio::enums::LoopPolicy,
-    gui::{enums::Message, structs::PlaylistInitId},
+    gui::{message::Message, structs::PlaylistInitId},
     id::structs::Id,
     playlist::structs::{
         Album, OwnedPlaylist, PlaylistMetadata, Track, TrackDownloadData, TrackDownloadJson,
@@ -50,7 +51,7 @@ pub enum PlaylistMessage {
     },
     TrackDownloadDone {
         id: Id,
-        success: bool,
+        result: Result<(), TrackDownloadError>,
     },
     CheckTrackDownloaded {
         id: Id,
@@ -136,8 +137,8 @@ pub enum PlaylistMessage {
         // Otherwise don't provide one
         playlist_id: Option<Id>,
         track: Track,
-        restart_audio: bool,
-        restart_download: bool,
+        audio_update_policy: PlaylistUpdatePolicy,
+        download_update_policy: PlaylistUpdatePolicy,
     },
     AlbumDataRetreived {
         album: Album,
@@ -216,4 +217,23 @@ pub enum PlaylistDownloadEventType {
     TrackDownloadEnd { id: Id },
     ExtractorLineOut { id: Id, line: ExtractorLineOut },
     PlaylistDownloadEnd { playlist_id: Id, cancelled: bool },
+}
+
+#[derive(Debug, Clone, Error)]
+pub enum TrackDownloadError {
+    #[error("Track unavailable")]
+    Unavailable,
+    #[error("Uncaught error: {0}")]
+    Error(String),
+}
+
+/// Policy for `Tracklist`s. Dictates what to do when something finishes downloading.
+#[derive(Debug, Clone)]
+pub enum PlaylistUpdatePolicy {
+    /// Don't change anything.
+    None,
+    /// Restart the process from the beginning.
+    Restart,
+    /// Update `Track` structs. Preserve order of tracks. Do not restart.
+    Refresh,
 }

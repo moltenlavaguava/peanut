@@ -4,6 +4,12 @@ use iced::Font;
 
 pub const ICON_FONT: Font = Font::with_name("peanuticons");
 pub struct IconChar(pub &'static str);
+// allow character to be used as normal text
+impl<'a> iced::widget::text::IntoFragment<'a> for IconChar {
+    fn into_fragment(self) -> iced::widget::text::Fragment<'a> {
+        iced::widget::text::Fragment::Borrowed(self.0)
+    }
+}
 
 pub const PAUSE: IconChar = IconChar("\u{e908}");
 pub const STOP_DOWNLOAD: IconChar = IconChar("\u{e901}");
@@ -21,3 +27,6 @@ pub const VOLUME_LOW: IconChar = IconChar("\u{ea28}");
 pub const VOLUME_MUTE: IconChar = IconChar("\u{ea2a}");
 pub const LOOP: IconChar = IconChar("\u{ea2e}");
 pub const CROSS: IconChar = IconChar("\u{ea0f}");
+pub const SETTINGS: IconChar = IconChar("\u{e994}");
+pub const BLOCK: IconChar = IconChar("\u{e909}");
+pub const CHECKMARK: IconChar = IconChar("\u{ea10}");

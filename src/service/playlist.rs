@@ -4,10 +4,14 @@ use crate::{
     service::{
         audio::{AudioSender, enums::AudioMessage},
         file::{self, structs::BinApps},
-        gui::enums::{EventMessage, EventSender, Message},
+        gui::{
+            enums::{EventMessage, EventSender},
+            message::Message,
+        },
         id::structs::Id,
         playlist::{
             download::initialize_playlist,
+            enums::PlaylistUpdatePolicy,
             structs::{
                 Album, OwnedPlaylist, PlaylistAudioManager, PlaylistDownloadManager, Track,
                 Tracklist,
@@ -207,7 +211,7 @@ impl ServiceLogic<enums::PlaylistMessage> for PlaylistService {
                                 .unwrap();
                         }
                     } else {
-                        println!("playlist init failed");
+                        log::info!("playlist init failed");
                         t_init_status
                             .send(Message::PlaylistInitStatus {
                                 status: enums::PlaylistInitStatus::Fail,
@@ -266,10 +270,10 @@ impl ServiceLogic<enums::PlaylistMessage> for PlaylistService {
 
                     // get playlist json
                     let playlist_json = serde_json::to_string_pretty(&playlist).unwrap();
-                    println!("playlist id in string: {}", playlist.id().to_string());
+                    log::info!("playlist id in string: {}", playlist.id().to_string());
                     // write to file
                     let pth = file::util::playlist_file_path_from_id(&playlist.id());
-                    println!("{pth:?}");
+                    log::info!("{pth:?}");
                     fs::write(pth.unwrap(), playlist_json).await.unwrap();
 
                     // insert playlist into cache
@@ -297,7 +301,7 @@ impl ServiceLogic<enums::PlaylistMessage> for PlaylistService {
                 // first, check to see if there's already a current downloading playlist.
                 // if there is, then do nothing.
                 if !self.download_managers.is_empty() {
-                    println!("A playlist is already downloading; doing nothing");
+                    log::info!("A playlist is already downloading; doing nothing");
                     return;
                 }
                 // setup reply channel
@@ -307,7 +311,7 @@ impl ServiceLogic<enums::PlaylistMessage> for PlaylistService {
                 // locate the playlist to download
                 let playlist = self.playlists.get(&id);
                 if let None = playlist {
-                    println!("Playlist was somehow none when downloading; returning");
+                    log::info!("Playlist was somehow none when downloading; returning");
                     return;
                 }
                 let playlist = playlist.unwrap();
@@ -327,7 +331,7 @@ impl ServiceLogic<enums::PlaylistMessage> for PlaylistService {
                 self.download_managers.insert(id, (manager, reply_t));
             }
             PlaylistMessage::CancelDownloadPlaylist { id, result_sender } => {
-                println!("Cancelling playlist?");
+                log::info!("Cancelling playlist?");
                 if let Some((mgr, _gui_reply_t)) = self.download_managers.get_mut(&id) {
                     // send the cancel signal
                     mgr.stop();
@@ -339,8 +343,9 @@ impl ServiceLogic<enums::PlaylistMessage> for PlaylistService {
                 }
             }
             PlaylistMessage::PlaylistDownloadDone { success: _, id } => {
-                println!("playlist download done");
+                log::info!("playlist download done");
                 if let Some((mgr, gui_reply_stream)) = self.download_managers.remove(&id) {
+                    log::info!("Sending download done message to gui...");
                     gui_reply_stream
                         .send(Message::DownloadPlaylistEnded {
                             id: mgr.get_playlist_id().clone(),
@@ -352,22 +357,25 @@ impl ServiceLogic<enums::PlaylistMessage> for PlaylistService {
             PlaylistMessage::GetDownloadedTracks { result_sender } => {
                 result_sender.send(self.downloaded_tracks.clone()).unwrap();
             }
-            PlaylistMessage::TrackDownloadDone { id, success } => {
-                if success {
-                    // update local downloaded cache
-                    self.downloaded_tracks.insert(id.clone());
+            PlaylistMessage::TrackDownloadDone { id, result } => {
+                match &result {
+                    Ok(_) => {
+                        // update local downloaded cache
+                        self.downloaded_tracks.insert(id.clone());
+                    }
+                    Err(_e) => {}
+                }
 
-                    // then send any oks to any waiting audio mgrs
-                    if let Some(senders) = self.download_waiting_tracks.remove(&id) {
-                        for sender in senders {
-                            let _ = sender.send(Ok(()));
-                        }
+                // then send any oks to any waiting audio mgrs
+                if let Some(senders) = self.download_waiting_tracks.remove(&id) {
+                    for sender in senders {
+                        let _ = sender.send(Ok(()));
                     }
                 }
 
                 // then update the gui
                 self.event_sender
-                    .send(EventMessage::TrackDownloadFinished { id, success })
+                    .send(EventMessage::TrackDownloadFinished { id, result })
                     .await
                     .unwrap();
             }
@@ -380,12 +388,12 @@ impl ServiceLogic<enums::PlaylistMessage> for PlaylistService {
                 result_sender,
                 tracklist,
             } => {
-                println!("Shuffling playlist on plalyist end");
+                log::info!("Shuffling playlist on plalyist end");
                 // either take the current tracklist given or create one from the playlist
                 let playlist = self.playlists.get(&playlist_id);
                 let playlist = match playlist {
                     None => {
-                        println!(
+                        log::info!(
                             "failed to shuffle playlist; playlist id did not return a playlist"
                         );
                         return;
@@ -404,14 +412,14 @@ impl ServiceLogic<enums::PlaylistMessage> for PlaylistService {
 
                 // take the active mgrs if they exists and do some goofy shuffling
                 if let Some((mgr, _)) = self.download_managers.get_mut(&playlist_id) {
-                    println!("Sending all the requests");
+                    log::info!("Sending all the requests");
                     // restart mgr with new tracklist
                     mgr.restart_with_tracklist(tracklist.clone());
                 }
                 if let Some((mgr, _)) = self.audio_managers.get_mut(&playlist_id) {
-                    println!("Sending all the requests");
+                    log::info!("Sending all the requests");
                     // restart mgr with new tracklist
-                    // println!("restarting audio MANAGER with tracklist: {tracklist:?}");
+                    // log::info!("restarting audio MANAGER with tracklist: {tracklist:?}");
                     mgr.restart_with_tracklist(tracklist);
                 }
             }
@@ -420,12 +428,12 @@ impl ServiceLogic<enums::PlaylistMessage> for PlaylistService {
                 tracklist,
                 result_sender,
             } => {
-                println!("sorting playlist on plalyist end");
+                log::info!("sorting playlist on plalyist end");
                 // either take the current tracklist given or create one from the playlist
                 let playlist = self.playlists.get(&playlist_id);
                 let playlist = match playlist {
                     None => {
-                        println!(
+                        log::info!(
                             "failed to shuffle playlist; playlist id did not return a playlist"
                         );
                         return;
@@ -444,18 +452,18 @@ impl ServiceLogic<enums::PlaylistMessage> for PlaylistService {
 
                 // take the active mgrs if they exists and do some goofy shuffling
                 if let Some((mgr, _)) = self.download_managers.get_mut(&playlist_id) {
-                    println!("Sending all the requests");
+                    log::info!("Sending all the requests");
                     // restart mgr with new tracklist
                     mgr.restart_with_tracklist(tracklist.clone());
                 }
                 if let Some((mgr, _)) = self.audio_managers.get_mut(&playlist_id) {
-                    println!("Sending all the requests");
+                    log::info!("Sending all the requests");
                     // restart mgr with new tracklist
                     mgr.restart_with_tracklist(tracklist);
                 }
             }
             PlaylistMessage::PlaylistAudioManagementDone { id } => {
-                println!("playlist audio management done");
+                log::info!("playlist audio management done");
                 if let Some((_, data_sender)) = self.audio_managers.remove(&id) {
                     let _ = data_sender
                         .send(Message::PlayPlaylistEnded { playlist_id: id })
@@ -479,17 +487,16 @@ impl ServiceLogic<enums::PlaylistMessage> for PlaylistService {
                                     &self.tracks,
                                 ))
                             } else {
-                                println!(
+                                log::info!(
                                     "Can't start playing playlist without track and without playlist"
                                 );
                                 return;
                             }
                         }
                     };
-                    let mut mgr = PlaylistAudioManager::new(id.clone(), volume);
+                    let mut mgr = PlaylistAudioManager::new(id.clone(), volume, tracklist);
 
                     mgr.run(
-                        tracklist,
                         data_sender.clone(),
                         self.playlist_sender.clone(),
                         self.audio_sender.clone(),
@@ -498,7 +505,7 @@ impl ServiceLogic<enums::PlaylistMessage> for PlaylistService {
 
                     self.audio_managers.insert(id, (mgr, data_sender));
                 } else {
-                    println!("Playlist already playing; doing nothing");
+                    log::info!("Playlist already playing; doing nothing");
                 }
             }
             PlaylistMessage::SkipCurrentTrack {
@@ -573,7 +580,7 @@ impl ServiceLogic<enums::PlaylistMessage> for PlaylistService {
             } => {
                 if self.download_managers.contains_key(&playlist_id) {
                     if self.downloaded_tracks.contains(&playlist_id) {
-                        println!(
+                        log::info!(
                             "Warning: sending playlist downloading request for track that is already downloaded"
                         )
                     } else {
@@ -660,7 +667,7 @@ impl ServiceLogic<enums::PlaylistMessage> for PlaylistService {
             } => {
                 if let Some((mgr, _)) = self.audio_managers.get(&playlist_id) {
                     if mgr.loaded_track() {
-                        println!("setting loop policy ({policy:?})");
+                        log::info!("setting loop policy ({policy:?})");
                         // track is currently loaded in playlist; send request to audio service
                         let track_id = mgr.get_current_track().unwrap().id().clone();
                         let (tx, _) = oneshot::channel();
@@ -722,10 +729,10 @@ impl ServiceLogic<enums::PlaylistMessage> for PlaylistService {
             PlaylistMessage::UpdateTrack {
                 playlist_id,
                 track,
-                restart_audio,
-                restart_download,
+                audio_update_policy,
+                download_update_policy,
             } => {
-                println!("track updated in playlist service");
+                log::info!("track updated in playlist service");
                 match playlist_id {
                     None => {
                         // replace the track
@@ -758,14 +765,31 @@ impl ServiceLogic<enums::PlaylistMessage> for PlaylistService {
                     Some(_id) => todo!(),
                 }
                 // restart mgrs if needed
-                if restart_audio {
-                    for (mgr, _) in self.audio_managers.values_mut() {
-                        mgr.restart();
+                match audio_update_policy {
+                    PlaylistUpdatePolicy::None => {}
+                    PlaylistUpdatePolicy::Restart => {
+                        for (mgr, _) in self.audio_managers.values_mut() {
+                            mgr.restart();
+                        }
                     }
-                }
-                if restart_download {
-                    for (mgr, _) in self.download_managers.values_mut() {
-                        mgr.restart();
+                    PlaylistUpdatePolicy::Refresh => {
+                        for (mgr, _) in self.audio_managers.values_mut() {
+                            mgr.in_place_refresh(&self.tracks);
+                        }
+                    }
+                };
+
+                match download_update_policy {
+                    PlaylistUpdatePolicy::None => {}
+                    PlaylistUpdatePolicy::Restart => {
+                        for (mgr, _) in self.download_managers.values_mut() {
+                            mgr.restart();
+                        }
+                    }
+                    PlaylistUpdatePolicy::Refresh => {
+                        for (mgr, _) in self.download_managers.values_mut() {
+                            mgr.in_place_refresh(&self.tracks);
+                        }
                     }
                 }
             }
@@ -780,7 +804,9 @@ impl ServiceLogic<enums::PlaylistMessage> for PlaylistService {
                         let maybe_album = file::util::download_album(&album, &client).await;
                         match maybe_album {
                             Err(e) => {
-                                println!("An error occured while downloading an album cover: {e}");
+                                log::error!(
+                                    "An error occured while downloading an album cover: {e}"
+                                );
                             }
                             Ok(_) => {
                                 let _ = playlist_sender_clone
@@ -794,7 +820,7 @@ impl ServiceLogic<enums::PlaylistMessage> for PlaylistService {
             PlaylistMessage::AlbumDownloaded { album } => {
                 // add the album to the album record if it isn't already there
                 if !self.albums.contains_key(album.id()) {
-                    println!("Album download successful");
+                    log::info!("Album download successful");
                     self.albums.insert(album.id().clone(), album.clone());
                     // save all the album data
                     let albums_vec: Vec<&Album> = self.albums.values().collect();
@@ -810,7 +836,7 @@ impl ServiceLogic<enums::PlaylistMessage> for PlaylistService {
                         .send(EventMessage::AlbumDataDownloaded { album: album })
                         .await;
                 } else {
-                    println!("Album not added to list after downloading; this shouldn't happen");
+                    log::info!("Album not added to list after downloading; this shouldn't happen");
                 }
             }
             PlaylistMessage::EndPlaylist { id, result_sender } => {

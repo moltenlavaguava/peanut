@@ -86,7 +86,7 @@ impl ServiceLogic<AudioMessage> for AudioService {
                 maybe_playlist_id,
             } => {
                 if self.playing_cache.contains_key(&id) {
-                    println!("failed to play audio; id is already present in cache");
+                    log::info!("failed to play audio; id is already present in cache");
                 }
                 // create arc to share last known position
                 let last_known_pos_arc = Arc::new(AtomicF64::new(0.0));
@@ -116,12 +116,12 @@ impl ServiceLogic<AudioMessage> for AudioService {
                         self.playing_cache.insert(id, handle_wrapper);
                     }
                     Err(e) => {
-                        println!("Ran into issue when playing audio: {e}");
+                        log::info!("Ran into issue when playing audio: {e}");
                     }
                 }
             }
             AudioMessage::AudioFinished { id, result } => {
-                println!("audio finished");
+                log::info!("audio finished");
                 if let Some(handle) = self.playing_cache.remove(&id) {
                     let _ = handle.on_end.send(result);
                 }
@@ -182,7 +182,7 @@ impl ServiceLogic<AudioMessage> for AudioService {
 
                     // cushion added for weird floating point stuff
                     if current_pos < last_known_pos - 0.5 {
-                        // println!("caught loop in audio seek");
+                        // log::info!("caught loop in audio seek");
                         let _ = self
                             .audio_sender
                             .send(AudioMessage::AudioLooped { id: id.clone() })
@@ -199,7 +199,7 @@ impl ServiceLogic<AudioMessage> for AudioService {
                 result,
             } => match self.playing_cache.get_mut(&id) {
                 Some(wrapper) => {
-                    println!("setting loop policy @ audio ({loop_policy:?})");
+                    log::info!("setting loop policy @ audio ({loop_policy:?})");
                     let mut guard = wrapper.handle.lock();
                     // act on the loop policy
                     match loop_policy {
@@ -221,7 +221,7 @@ impl ServiceLogic<AudioMessage> for AudioService {
                 }
             },
             AudioMessage::AudioLooped { id } => {
-                println!("Audio looped");
+                log::info!("Audio looped");
                 if let Some(wrapper) = self.playing_cache.get_mut(&id) {
                     // send update to playlist service and handle unlooping logic
                     let _ = wrapper

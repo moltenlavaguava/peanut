@@ -18,3 +18,7 @@ pub fn clone_tracks_from_cache(
             .collect(),
     )
 }
+
+pub fn mark_track_unavailable(track: &mut Track) {
+    track.unavailable = true;
+}

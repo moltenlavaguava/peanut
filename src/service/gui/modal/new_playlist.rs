@@ -8,7 +8,8 @@ use iced::{
 use url::Url;
 
 use crate::service::gui::{
-    enums::Message,
+    App,
+    message::Message,
     widgets::{
         button::{default_text_button, secondary_text_button},
         modal::{
@@ -38,9 +39,11 @@ pub struct NewPlaylistModal {
 }
 impl AbstractModal<Message> for NewPlaylistModal {
     type ModalMsg = NewPlaylistModalMsg;
+    type App = App;
 
     fn view(
         &self,
+        app: &Self::App,
         theme: &iced::Theme,
     ) -> Element<'_, AbstractModalMessage<Self::ModalMsg, Message>> {
         // build new playlist modal
@@ -69,6 +72,7 @@ impl AbstractModal<Message> for NewPlaylistModal {
 
     fn update(
         &mut self,
+        app: &mut Self::App,
         message: Self::ModalMsg,
     ) -> iced::Task<AbstractModalMessage<Self::ModalMsg, Message>> {
         match message {

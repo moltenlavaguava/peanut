@@ -131,7 +131,7 @@ pub async fn play_audio(
 
             // update last known pos if no seek happened
             if seek_count_arc.load(Ordering::Relaxed) == start_seek_count {
-                // println!("Updating last known pos.. ({last_known_pos}s), current pos: {pos}s");
+                // log::info!("Updating last known pos.. ({last_known_pos}s), current pos: {pos}s");
                 last_known_pos_arc.store(pos, Ordering::Relaxed);
             }
         }

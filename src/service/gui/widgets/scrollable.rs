@@ -133,8 +133,7 @@ where
                 .height(Length::Fill)
                 .on_scroll(on_scroll.clone())
                 .width(Length::Fill)
-                .style(style.style(container_style))
-                .spacing(0),
+                .style(style.style(container_style)), // .spacing(0),
         )
         .into()
     })

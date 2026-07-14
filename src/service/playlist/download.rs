@@ -18,18 +18,19 @@ use crate::service::{
         enums::SizeUnit,
         structs::{BinApps, DataSize},
     },
-    gui::{enums::Message, structs::PlaylistInitId},
+    gui::{message::Message, structs::PlaylistInitId},
     id::{enums::Platform, structs::Id},
     playlist::{
         PlaylistSender,
         enums::{
             Artist, ExtractorContext, ExtractorLineOut, MediaType, PlaylistInitStatus,
-            PlaylistMessage,
+            PlaylistMessage, PlaylistUpdatePolicy, TrackDownloadError,
         },
         structs::{
             OwnedPlaylist, PlaylistMetadata, PlaylistTrackJson, Track, TrackDownloadData,
             TrackDownloadJson, TrackVec,
         },
+        util::mark_track_unavailable,
     },
     process::{
         ProcessSender,
@@ -45,7 +46,7 @@ pub async fn initialize_playlist(
     status_sender: &mpsc::Sender<Message>,
 ) -> Result<OwnedPlaylist> {
     // construct command
-    println!("init playlist?");
+    log::info!("init playlist?");
     let cmd = bin_apps.yt_dlp.into_os_string();
     let mut deno_s = OsString::from("deno:");
     deno_s.push(bin_apps.deno.into_os_string());
@@ -61,7 +62,7 @@ pub async fn initialize_playlist(
         OsString::from(url.as_str()),
     ];
 
-    println!(
+    log::info!(
         "Command:\n{} {}",
         cmd.display(),
         args.iter()
@@ -91,7 +92,7 @@ pub async fn initialize_playlist(
     // receive messages from process
     while let Some(msg) = rx.recv().await {
         let download_msg = parse_output(msg, ExtractorContext::Initialize, None);
-        println!("recieved message: {download_msg:?}");
+        log::info!("recieved message: {download_msg:?}");
 
         // if this is a progress message, then notify the gui
         match download_msg {
@@ -147,6 +148,12 @@ pub async fn initialize_playlist(
     Ok(OwnedPlaylist::new(playlist_metadata, tracks))
 }
 
+pub struct DownloadTrackResponse {
+    pub new_track: Option<Track>,
+    pub result: Result<(), TrackDownloadError>,
+    pub download_update_policy: PlaylistUpdatePolicy,
+}
+
 pub async fn download_track(
     track: &Track,
     download_directory: PathBuf,
@@ -157,7 +164,7 @@ pub async fn download_track(
     on_extractor_line_out: &mpsc::Sender<(Id, ExtractorLineOut)>,
     playlist_sender: &PlaylistSender,
     // status_sender: &mpsc::Sender<TaskResponse>,
-) -> Result<Option<Track>> {
+) -> DownloadTrackResponse {
     let cmd = bin_apps.yt_dlp.into_os_string();
     let mut deno_s = OsString::from("deno:");
     deno_s.push(bin_apps.deno.into_os_string());
@@ -181,7 +188,7 @@ pub async fn download_track(
         OsString::from(track.download_url.as_str()),
     ];
 
-    println!(
+    log::info!(
         "Command:\n{} {}",
         cmd.display(),
         args.iter()
@@ -204,14 +211,14 @@ pub async fn download_track(
         .await;
 
     while let Some(msg) = rx.recv().await {
-        println!("Received msg from download: {msg:?}");
+        log::debug!("Received msg from download: {msg:?}");
         let line = parse_output(msg, ExtractorContext::Download, Some(track));
         let mut err = None;
         if let ExtractorLineOut::Error(e) = &line {
             // check to see if this was actually an error
             if e.starts_with("ERROR") {
-                // println!("track download failed. reason: {e}");
-                err = Some(e.clone());
+                // log::info!("track download failed. reason: {e}");
+                err = Some(download_fail_reason(e.clone()));
             }
         }
         on_extractor_line_out
@@ -219,7 +226,23 @@ pub async fn download_track(
             .await
             .unwrap();
         if let Some(err) = err {
-            return Err(anyhow!(err));
+            // If the track is unavailable then mark it so and return it
+            let mut download_update_policy = PlaylistUpdatePolicy::None;
+            let new_track = if let TrackDownloadError::Unavailable = err {
+                let mut t = track.clone();
+                mark_track_unavailable(&mut t);
+                download_update_policy = PlaylistUpdatePolicy::Refresh;
+                Some(t)
+            } else {
+                None
+            };
+            let response = DownloadTrackResponse {
+                new_track,
+                result: Err(err),
+                download_update_policy,
+            };
+
+            return response;
         }
     }
 
@@ -244,12 +267,39 @@ pub async fn download_track(
             download_url: track.download_url.clone(),
             source_id: track.source_id.clone(),
             dyn_id: track.dyn_id.clone(),
+            unavailable: false,
         };
-        Ok(Some(track))
+
+        let response = DownloadTrackResponse {
+            new_track: Some(track),
+            result: Ok(()),
+            download_update_policy: PlaylistUpdatePolicy::None,
+        };
+
+        response
     } else {
-        Ok(None)
+        let response = DownloadTrackResponse {
+            new_track: None,
+            result: Ok(()),
+            download_update_policy: PlaylistUpdatePolicy::None,
+        };
+
+        response
     }
     // Err(anyhow!("unimplemented"))
+}
+
+/// Gets the download fail reason from last error produced. Current handled errors: video unavailable
+fn download_fail_reason(text: String) -> TrackDownloadError {
+    static RE_UNAVAILABLE: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"ERROR: \[youtube\] .* Video unavailable").unwrap());
+
+    // check if unavailable regex matches
+    if RE_UNAVAILABLE.is_match(&text) {
+        return TrackDownloadError::Unavailable;
+    }
+
+    TrackDownloadError::Error(text)
 }
 
 fn parse_output(
@@ -310,7 +360,7 @@ fn parse_output(
                             let download_speed_unit: Result<SizeUnit, _> = captures[5].parse();
                             // if any of these units aren't valid, return a normal message
                             if download_size_unit.is_err() || download_speed_unit.is_err() {
-                                println!(
+                                log::info!(
                                     "Warning: line {line} in download failed to parse a download progress"
                                 );
                                 return ExtractorLineOut::Standard(line);

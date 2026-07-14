@@ -27,3 +27,6 @@ image = { version = "0.25.9", features = ["jpeg", "png", "webp"] }
 reqwest = "0.13"
 chrono = "0.4.43"
 indexmap = "2"
+thiserror = "2.0.18"
+log = "0.4.30"
+colored = "3.1.1"

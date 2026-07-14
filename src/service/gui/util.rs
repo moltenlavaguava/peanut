@@ -8,14 +8,13 @@ use tokio::sync::{mpsc, oneshot};
 use crate::service::audio::enums::{AlbumKind, LoopPolicy};
 use crate::service::gui::App;
 use crate::service::gui::enums::Page;
+use crate::service::gui::message::Message;
 use crate::service::gui::structs::{PlaylistRenderData, TaskId};
 use crate::service::id::structs::Id;
 use crate::service::playlist::PlaylistSender;
 use crate::service::playlist::enums::{Artist, PlaylistMessage};
 use crate::service::playlist::structs::{Album, OwnedPlaylist, PlaylistMetadata, Track, Tracklist};
 use crate::util::sync::ReceiverHandle;
-
-use super::enums::Message;
 
 // requesting methods
 pub async fn request_owned_playlist(

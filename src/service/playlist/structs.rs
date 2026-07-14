@@ -27,11 +27,14 @@ use crate::service::{
         self,
         structs::{BinApps, DataSize},
     },
-    gui::enums::Message,
+    gui::message::Message,
     id::{enums::Platform, structs::Id},
     playlist::{
         PlaylistSender, download,
-        enums::{Artist, DownloadEndType, ExtractorLineOut, MediaType, PlaylistMessage},
+        enums::{
+            Artist, DownloadEndType, ExtractorLineOut, MediaType, PlaylistMessage,
+            PlaylistUpdatePolicy,
+        },
         util,
     },
     process::ProcessSender,
@@ -163,6 +166,9 @@ pub struct Track {
     pub source_id: Id,
     pub dyn_id: Id,
     pub download_url: Url,
+    // default to not being unavailable
+    #[serde(default)]
+    pub unavailable: bool,
 }
 
 impl Track {
@@ -176,6 +182,7 @@ impl Track {
             source_id: id.clone(),
             dyn_id: id,
             download_url: ptj.url,
+            unavailable: false,
         }
     }
     pub fn id(&self) -> &Id {
@@ -324,8 +331,27 @@ impl Tracklist {
             Some(&self.tracks.0[index])
         }
     }
+    /// Keep `Track` order and entries. Update all track entries from the master cache.
+    pub fn refresh_tracks(&mut self, master_cache: &HashMap<Id, Track>) {
+        let new_tracks = self
+            .tracks
+            .0
+            .iter()
+            .map(|t| {
+                if let Some(mt) = master_cache.get(&t.id()) {
+                    mt.clone()
+                } else {
+                    log::warn!("Track {t:?} not found in master cache");
+                    t.clone()
+                }
+            })
+            .collect();
+        let track_vec = TrackVec(new_tracks);
+        self.replace_tracks(track_vec);
+    }
 }
 
+#[derive(Debug)]
 pub struct PlaylistDownloadManager {
     tracklist: Tracklist,
     playlist_id: Id,
@@ -333,12 +359,18 @@ pub struct PlaylistDownloadManager {
     stop_flag: Arc<AtomicBool>,
     start_pos_flag: Arc<AtomicU64>,
     restart_flag: Arc<AtomicBool>,
-    internal_t: Option<watch::Sender<Option<Tracklist>>>,
+    internal_t: watch::Sender<Option<Tracklist>>,
+    internal_r: watch::Receiver<Option<Tracklist>>,
     dead: bool,
     running: bool,
 }
 impl PlaylistDownloadManager {
     pub fn new(tracklist: Tracklist, playlist_id: Id) -> Self {
+        // create internal pair
+        let (internal_t, internal_r) = watch::channel(None);
+        // send first value
+        internal_t.send(Some(tracklist.clone())).unwrap();
+
         Self {
             tracklist,
             playlist_id,
@@ -346,7 +378,8 @@ impl PlaylistDownloadManager {
             stop_flag: Arc::new(AtomicBool::new(false)),
             start_pos_flag: Arc::new(AtomicU64::new(0)),
             restart_flag: Arc::new(AtomicBool::new(false)),
-            internal_t: None,
+            internal_t,
+            internal_r,
             dead: false,
             running: false,
         }
@@ -365,7 +398,7 @@ impl PlaylistDownloadManager {
             return;
         }
         if self.running {
-            println!("cannot run same playlist manager twice");
+            log::warn!("cannot run same playlist manager twice");
         }
         self.running = true;
 
@@ -386,12 +419,6 @@ impl PlaylistDownloadManager {
             }
         });
 
-        // setup internal communication to the task at hand
-        let (internal_t, mut internal_r) = watch::channel(None);
-        // send first value
-        internal_t.send(Some(self.tracklist.clone())).unwrap();
-
-        self.internal_t = Some(internal_t);
         let playlist_id = self.playlist_id.clone();
         let stop_flag = self.stop_flag.clone();
         let stop_flag_clone = stop_flag.clone();
@@ -403,17 +430,20 @@ impl PlaylistDownloadManager {
         let start_pos_flag = Arc::clone(&self.start_pos_flag);
         let restart_flag = Arc::clone(&self.restart_flag);
 
+        // copy over internal receiver
+        let mut internal_r = self.internal_r.clone();
+
         let async_block = async move {
             while internal_r.has_changed().unwrap_or(false) || restart_flag.load(Ordering::Relaxed)
             {
-                println!("starting new loop in download");
+                log::info!("starting new loop in download");
                 // pull the tracklist from the watch channel
                 let tracklist = {
                     let t = internal_r.borrow_and_update().clone();
                     if let Some(t) = t {
                         t
                     } else {
-                        println!("tracklist was None, breaking");
+                        log::info!("tracklist was None, breaking");
                         break;
                     }
                 };
@@ -423,22 +453,28 @@ impl PlaylistDownloadManager {
                 restart_flag.store(false, Ordering::Relaxed);
 
                 // run the playlist downloading logic
-                println!("running playlist downloading logic lol");
+                log::info!("running playlist downloading logic lol");
 
                 // if there's a custom start pos then use that
                 let mut tracklist_iter = tracklist.iter();
                 let start_pos = start_pos_flag.load(Ordering::Relaxed);
                 if start_pos > 0 {
-                    println!("Downloading playlist with custom index {start_pos}");
+                    log::info!("Downloading playlist with custom index {start_pos}");
                     tracklist_iter.nth(start_pos as usize - 1);
                 }
 
                 for track in tracklist_iter {
                     // check to see if a stop was requested
                     if stop_flag_clone.load(Ordering::Relaxed) {
-                        println!("breaking playlist download");
+                        log::info!("breaking playlist download");
                         break;
                     }
+
+                    // If this track is unavailable, don't try downloading it
+                    if track.unavailable {
+                        continue;
+                    }
+
                     // check to see if this current track was already downloaded
                     let (downloaded_t, downloaded_r) = oneshot::channel();
                     // send the request
@@ -466,8 +502,8 @@ impl PlaylistDownloadManager {
                         .await
                         .unwrap();
 
-                    println!("Downloading track {}..", track.title);
-                    let maybe_new_track = download::download_track(
+                    log::info!("Downloading track {}..", track.title);
+                    let response = download::download_track(
                         &track,
                         file::util::track_dir_path().unwrap(),
                         &musicbrainz_client,
@@ -479,39 +515,38 @@ impl PlaylistDownloadManager {
                     )
                     .await;
 
-                    let maybe_new_track = match maybe_new_track {
-                        Ok(t) => t,
-                        Err(e) => {
-                            println!("Track download failed: {e}");
-                            // Track Download End message
-                            let _ = playlist_sender_clone
-                                .send(PlaylistMessage::TrackDownloadDone {
-                                    id: track.id().clone(),
-                                    success: false,
-                                })
-                                .await;
-                            continue;
-                        }
-                    };
-
-                    // update track logic
-                    if let Some(track) = maybe_new_track {
-                        println!("Found new match for track: {track:?}");
+                    // First, check if a updated track was provided
+                    if let Some(track) = response.new_track {
+                        log::info!("Found new match for track: {track:?}");
                         let _ = playlist_sender_clone
                             .send(PlaylistMessage::UpdateTrack {
                                 playlist_id: None,
                                 track,
-                                restart_audio: false,
-                                restart_download: false,
+                                audio_update_policy: PlaylistUpdatePolicy::None,
+                                download_update_policy: response.download_update_policy,
                             })
                             .await;
+                    }
+
+                    // Then, check if there was an error downloading the track
+
+                    if let Err(e) = &response.result {
+                        log::info!("Track download failed: {e}");
+                        // Track Download End message
+                        // let _ = playlist_sender_clone
+                        //     .send(PlaylistMessage::TrackDownloadDone {
+                        //         id: track.id().clone(),
+                        //         result: Err(e),
+                        //     })
+                        //     .await;
+                        // continue;
                     }
 
                     // Track Download End message
                     playlist_sender_clone
                         .send(PlaylistMessage::TrackDownloadDone {
                             id: track.id().clone(),
-                            success: true,
+                            result: response.result,
                         })
                         .await
                         .unwrap();
@@ -526,7 +561,7 @@ impl PlaylistDownloadManager {
                 _ = async_block => {if stop_flag.load(Ordering::Relaxed) {DownloadEndType::Stopped} else {DownloadEndType::Finished}},
             };
 
-            println!("finished downloading");
+            log::info!("finished downloading");
 
             // Playlist Download End Message
             playlist_sender
@@ -547,9 +582,7 @@ impl PlaylistDownloadManager {
             return;
         }
         // send signal that no more tracks are coming
-        if let Some(internal_t) = &self.internal_t {
-            internal_t.send(None).unwrap();
-        }
+        self.internal_t.send(None).unwrap();
         // stop the current track download
         self.stop_flag.store(true, Ordering::Relaxed);
         self.dead = true;
@@ -560,7 +593,7 @@ impl PlaylistDownloadManager {
         }
         self.dead = true;
 
-        println!("Cancelling manager..");
+        log::info!("Cancelling manager..");
         self.cancel_token.cancel();
     }
     pub fn get_playlist_id(&self) -> &Id {
@@ -579,10 +612,7 @@ impl PlaylistDownloadManager {
         if self.dead() {
             return;
         }
-
-        if let Some(internal_t) = &self.internal_t {
-            internal_t.send(Some(tracklist)).unwrap();
-        }
+        self.set_tracklist(tracklist);
         self.restart();
     }
     pub fn skip_to_index(&mut self, pos: u64) {
@@ -590,7 +620,7 @@ impl PlaylistDownloadManager {
             return;
         }
         if pos >= self.tracklist.order.length() as u64 {
-            println!("failed to restart with start pos; greater than tracklist length");
+            log::info!("failed to restart with start pos; greater than tracklist length");
             return;
         }
 
@@ -599,20 +629,39 @@ impl PlaylistDownloadManager {
     }
     fn dead(&self) -> bool {
         if self.dead {
-            println!("cannot run methods on dead playlist manager");
+            log::warn!("cannot run methods on dead playlist manager");
         }
         self.dead
+    }
+    fn current_pos(&self) -> u64 {
+        self.start_pos_flag.load(Ordering::Relaxed)
+    }
+    fn set_tracklist(&mut self, tracklist: Tracklist) {
+        self.tracklist = tracklist.clone();
+        self.internal_t.send(Some(tracklist)).unwrap();
+    }
+    /// Replace tracklist while maintaining position. Triggers a restart.
+    pub fn in_place_refresh(&mut self, master_cache: &HashMap<Id, Track>) {
+        // 1. create new tracklist that is refreshed
+        let mut new_tracklist = self.tracklist.clone();
+        new_tracklist.refresh_tracks(master_cache);
+        self.set_tracklist(new_tracklist);
+
+        // 2. 'restart' at the same position to signal usage of new tracklist
+        let current_pos = self.current_pos();
+        self.skip_to_index(current_pos);
     }
 }
 
 pub struct PlaylistAudioManager {
-    tracklist: Option<watch::Receiver<Option<Tracklist>>>,
+    tracklist: Tracklist,
     playlist_id: Id,
     cancel_token: CancellationToken,
     restart_flag: Arc<AtomicBool>,
-    internal_t: Option<watch::Sender<Option<Tracklist>>>,
+    internal_t: watch::Sender<Option<Tracklist>>,
+    internal_r: watch::Receiver<Option<Tracklist>>,
     current_track_id: Arc<Mutex<Option<Id>>>,
-    current_pos: Arc<AtomicU64>,
+    current_pos_arc: Arc<AtomicU64>,
     dead: bool,
     running: bool,
     start_index: Option<Arc<watch::Sender<Option<u64>>>>,
@@ -625,18 +674,24 @@ pub struct PlaylistAudioManager {
     volume: Arc<AtomicF64>,
 }
 impl PlaylistAudioManager {
-    pub fn new(playlist_id: Id, volume: f64) -> Self {
+    pub fn new(playlist_id: Id, volume: f64, tracklist: Tracklist) -> Self {
+        // create internal tracklist watch channel
+        let (internal_t, internal_r) = watch::channel(None);
+        // send first value
+        internal_t.send(Some(tracklist.clone())).unwrap();
+
         Self {
-            tracklist: None,
+            tracklist,
             playlist_id,
             cancel_token: CancellationToken::new(),
             restart_flag: Arc::new(AtomicBool::new(false)),
             previous_until_valid_flag: Arc::new(AtomicBool::new(false)),
-            internal_t: None,
+            internal_t,
+            internal_r,
             dead: false,
             running: false,
             current_track_id: Arc::new(Mutex::new(None)),
-            current_pos: Arc::new(AtomicU64::new(0)),
+            current_pos_arc: Arc::new(AtomicU64::new(0)),
             audio_sender: None,
             start_index: None,
             playlist_sender: None,
@@ -648,7 +703,6 @@ impl PlaylistAudioManager {
     }
     pub fn run(
         &mut self,
-        tracklist: Tracklist,
         // gui reply stream: directly audio progress updates, audio starts, and audio ends
         gui_progress_sender: mpsc::Sender<Message>,
         // playlist sender: directly gets playlist playing finish
@@ -660,7 +714,7 @@ impl PlaylistAudioManager {
             return;
         }
         if self.running {
-            println!("cannot run same playlist manager twice");
+            log::warn!("cannot run same playlist manager twice");
         }
         self.running = true;
 
@@ -691,12 +745,7 @@ impl PlaylistAudioManager {
             }
         });
 
-        // setup internal communication to the task at hand
-        let (internal_t, mut internal_r) = watch::channel(None);
-        // send first value
-        internal_t.send(Some(tracklist)).unwrap();
-        self.internal_t = Some(internal_t);
-        self.tracklist = Some(internal_r.clone());
+        let mut internal_r = self.internal_r.clone();
 
         // all the cloning
         let playlist_sender_clone = playlist_sender.clone();
@@ -705,7 +754,7 @@ impl PlaylistAudioManager {
         let current_track_id = Arc::clone(&self.current_track_id);
         let audio_sender = self.audio_sender.clone().unwrap();
         let restart_flag = Arc::clone(&self.restart_flag);
-        let current_pos_arc = Arc::clone(&self.current_pos);
+        let current_pos_arc = Arc::clone(&self.current_pos_arc);
         let previous_until_valid_arc = Arc::clone(&self.previous_until_valid_flag);
         let stop_waiting_on_track_notify = Arc::clone(&self.stop_waiting_on_track_notify);
         let playing_flag = self.playing_flag.clone();
@@ -716,13 +765,13 @@ impl PlaylistAudioManager {
             let mut first_pass = true;
             while internal_r.has_changed().unwrap_or(false) || restart_flag.load(Ordering::Relaxed)
             {
-                println!("starting new loop in audio player");
+                log::info!("starting new loop in audio player");
                 let tracklist = {
                     let t = internal_r.borrow_and_update().clone();
                     if let Some(t) = t {
                         t
                     } else {
-                        println!("tracklist was None, breaking");
+                        log::info!("tracklist was None, breaking");
                         break;
                     }
                 };
@@ -731,19 +780,19 @@ impl PlaylistAudioManager {
                 restart_flag.store(false, Ordering::Relaxed);
 
                 // run the playlist downloading logic
-                println!("running playlist playing logic lol");
+                log::info!("running playlist playing logic lol");
                 let mut current_pos: i64 = -1;
                 let playlist_length = tracklist.order.length() as u64;
 
                 // check if a specific position was requested
                 if start_index_r.has_changed().unwrap_or(false) {
-                    println!("start index has changed");
+                    log::info!("start index has changed");
                     // get value and skip to that point in the tracklist
                     let start_pos = start_index_r.borrow_and_update();
                     if let Some(pos) = *start_pos
                         && pos > 0
                     {
-                        println!("start index changed; index: {pos}");
+                        log::info!("start index changed; index: {pos}");
                         current_pos = pos as i64 - 1;
                     }
                 }
@@ -755,11 +804,11 @@ impl PlaylistAudioManager {
                     let playlist_loc = tracklist.order.index_order[current_pos as usize];
                     let track = &tracklist.tracks.0[playlist_loc as usize];
 
-                    println!("[Track] On track {}", track.title);
+                    log::info!("[Track] On track {}", track.title);
 
                     // check to see if a stop was requested
                     if restart_flag.load(Ordering::Relaxed) {
-                        println!("breaking playlist playing");
+                        log::info!("breaking playlist playing");
                         break;
                     }
                     // check to see if this current track was already downloaded
@@ -781,7 +830,7 @@ impl PlaylistAudioManager {
                         if !result {
                             if search_previous && current_pos == 0 {
                                 // couldn't find downloaded track before; giving up
-                                println!("Failed to find previous track that was downloaded");
+                                log::info!("Failed to find previous track that was downloaded");
                                 previous_until_valid_arc.store(false, Ordering::Relaxed);
                             } else if search_previous {
                                 // go up the tree and hope something is found (skipping 2 b/c on track start
@@ -801,7 +850,7 @@ impl PlaylistAudioManager {
                                 let result = rx.await;
                                 match result {
                                     Err(_) => {
-                                        println!(
+                                        log::error!(
                                             "an error occured while checking playlist downloading status"
                                         );
                                         continue;
@@ -810,7 +859,7 @@ impl PlaylistAudioManager {
                                         None => {
                                             // track is not downloaded; skip it
                                             // (and downloader is not active)
-                                            println!(
+                                            log::info!(
                                                 "Track {} skipped: not downloaded",
                                                 track.title
                                             );
@@ -829,12 +878,12 @@ impl PlaylistAudioManager {
                                                 .await;
                                             let req_r = rr.await;
                                             if let Err(_) = req_r {
-                                                println!(
+                                                log::info!(
                                                     "An error occured while waiting for track download request"
                                                 );
                                             }
 
-                                            println!(
+                                            log::info!(
                                                 "Waiting for track: {} to download",
                                                 track.title
                                             );
@@ -865,12 +914,12 @@ impl PlaylistAudioManager {
                                 }
                             }
                         } else if search_previous {
-                            println!("Found previous track that was downloaded");
+                            log::info!("Found previous track that was downloaded");
                             previous_until_valid_arc.store(false, Ordering::Relaxed);
                         }
                     }
 
-                    println!("Playing track {}..", track.title);
+                    log::info!("Playing track {}..", track.title);
                     // audio playing logic
                     let start_paused = first_pass && !autoplay_first_track;
                     // immediately change first pass
@@ -911,11 +960,11 @@ impl PlaylistAudioManager {
                     // play audio unless cancelled (audio mgr shut down)
                     tokio::select! {
                         _ = cancel_token.cancelled() => {
-                            println!("Playlist audio manager cancelled");
+                            log::info!("Playlist audio manager cancelled");
                             break;
                         }
                         _ = end_r => {
-                            println!("Track finished in mgr.");
+                            log::info!("Track finished in mgr.");
                             // reset current track
                             let mut guard = current_track_id.lock();
                             *guard = None;
@@ -944,7 +993,7 @@ impl PlaylistAudioManager {
         if self.dead() {
             return;
         }
-        println!("Cancelling manager..");
+        log::info!("Cancelling manager..");
         self.stop_waiting_on_track_notify.notify_one();
         self.cancel_token.cancel();
         // stop current track
@@ -992,9 +1041,7 @@ impl PlaylistAudioManager {
             return;
         }
 
-        if let Some(internal_t) = &self.internal_t {
-            internal_t.send(Some(tracklist)).unwrap();
-        }
+        self.set_tracklist(tracklist);
         self.restart();
     }
     pub fn pause_current_track(&mut self) {
@@ -1056,19 +1103,7 @@ impl PlaylistAudioManager {
 
         // change the start index and 'restart' the playlist
         // check to make sure its in the bounds though
-        let current_tracklist = {
-            if let Some(tracklist_watch) = &self.tracklist {
-                let maybe_tracklist = tracklist_watch.borrow().clone();
-                if let Some(tracklist) = maybe_tracklist {
-                    tracklist
-                } else {
-                    return;
-                }
-            } else {
-                return;
-            }
-        };
-        let length = current_tracklist.order.length() as u64;
+        let length = self.tracklist.order.length() as u64;
         if index < length
             && let Some(start_pos) = &self.start_index
         {
@@ -1085,11 +1120,11 @@ impl PlaylistAudioManager {
     }
     pub fn previous_current_track(&mut self) {
         // get the current index and skip to the previous one
-        let mut current_pos = self.current_pos.load(Ordering::Relaxed);
+        let mut current_pos = self.current_pos();
         if current_pos == 0 {
             current_pos = 1
         }
-        println!("going to pos: {}", current_pos - 1);
+        log::info!("going to pos: {}", current_pos - 1);
         // set the flag to not stop until a downloaded track is found (or the start)
         self.previous_until_valid_flag
             .store(true, Ordering::Relaxed);
@@ -1097,19 +1132,12 @@ impl PlaylistAudioManager {
     }
     pub fn get_current_track(&self) -> Option<Track> {
         // try to find the current track being played
-        let current_pos = self.current_pos.load(Ordering::Relaxed);
-        if let Some(tracklist_watch) = &self.tracklist {
-            let guard = tracklist_watch.borrow();
-            if let Some(tracklist) = guard.as_ref() {
-                return tracklist
-                    .tracks
-                    .0
-                    .get(tracklist.order.index_order[current_pos as usize] as usize)
-                    .cloned();
-            }
-        }
-
-        None
+        let current_pos = self.current_pos();
+        self.tracklist
+            .tracks
+            .0
+            .get(self.tracklist.order.index_order[current_pos as usize] as usize)
+            .cloned()
     }
     pub fn loaded_track(&self) -> bool {
         self.playing_flag.load(Ordering::Relaxed)
@@ -1125,8 +1153,26 @@ impl PlaylistAudioManager {
     }
     fn dead(&self) -> bool {
         if self.dead {
-            println!("cannot run methods on dead playlist manager");
+            log::warn!("cannot run methods on dead playlist manager");
         }
         self.dead
+    }
+    fn current_pos(&self) -> u64 {
+        self.current_pos_arc.load(Ordering::Relaxed)
+    }
+    fn set_tracklist(&mut self, tracklist: Tracklist) {
+        self.tracklist = tracklist.clone();
+        self.internal_t.send(Some(tracklist)).unwrap();
+    }
+    /// Replace tracklist while maintaining position. Triggers a restart.
+    pub fn in_place_refresh(&mut self, master_cache: &HashMap<Id, Track>) {
+        // 1. create new tracklist that is refreshed
+        let mut new_tracklist = self.tracklist.clone();
+        new_tracklist.refresh_tracks(master_cache);
+        self.set_tracklist(new_tracklist);
+
+        // 2. 'restart' at the same position to signal usage of new tracklist
+        let current_pos = self.current_pos();
+        self.skip_to_index(current_pos);
     }
 }

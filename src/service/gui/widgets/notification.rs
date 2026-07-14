@@ -1,6 +1,6 @@
 use iced::{Element, Padding, Theme};
 
-use crate::service::gui::{enums::Message, widgets::container::notification_container};
+use crate::service::gui::{message::Message, widgets::container::notification_container};
 
 pub mod download;
 pub mod init;

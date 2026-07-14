@@ -46,7 +46,7 @@ pub fn get_bin_app_paths() -> BinApps {
     let ffmpeg_path = bin_path.join("ffmpeg").join("ffmpeg.exe");
     let deno_path = bin_path.join("deno.exe");
     if !yt_dlp_path.is_file() || !ffmpeg_path.is_file() || !deno_path.is_file() {
-        println!(
+        log::info!(
             "Paths: '{}' '{}' '{}'",
             yt_dlp_path.display(),
             ffmpeg_path.display(),

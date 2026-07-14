@@ -162,7 +162,7 @@ pub fn extract_metadata(track: &Track) -> YoutubeTitleMetadata {
             if track_title.to_lowercase() == main_artist_string.to_lowercase() {
                 track_title = clean_string(candidates[0]);
             }
-            println!("Track: {track:?} is candidate for split");
+            log::info!("Track: {track:?} is candidate for split");
             return YoutubeTitleMetadata {
                 track_title: track_title,
                 main_artist_string,
@@ -208,7 +208,7 @@ pub async fn verify_track_information(
     client: &MusicBrainzClient,
 ) -> Option<UpdatedTrackData> {
     // send request to musicbrainz
-    println!("searching..?");
+    log::info!("Searching track information");
     let safe_title = title_metadata.track_title.replace("\"", "");
     let safe_artist = title_metadata.main_artist_string.replace("\"", "");
     let query = format!(

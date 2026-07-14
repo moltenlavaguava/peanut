@@ -12,7 +12,7 @@ use tokio_util::sync::CancellationToken;
 pub struct CoreService;
 
 impl CoreService {
-    pub fn spawn() -> () {
+    pub fn spawn(log_rx: mpsc::UnboundedReceiver<String>) -> () {
         // Handler creation
         let (t_bus, r_bus) = mpsc::channel(100);
         let (t_process, r_process) = mpsc::channel(100);
@@ -71,7 +71,7 @@ impl CoreService {
             );
 
         // start the (blocking) gui loop
-        let _ = gui_service.start_loop(t_playlist, r_bus);
+        let _ = gui_service.start_loop(t_playlist, r_bus, log_rx);
 
         // send signal to shutdown program
         cancel_token.cancel();

@@ -2,8 +2,9 @@ use super::App;
 use crate::service::audio::enums::AlbumKind;
 use crate::service::file;
 use crate::service::file::enums::TrackDownloadState;
-use crate::service::gui::enums::{Action, DownloadState, Message, Page, PlayingState};
+use crate::service::gui::enums::{Action, DownloadState, Page, PlayingState};
 use crate::service::gui::icons::{self};
+use crate::service::gui::message::Message;
 use crate::service::gui::styling::AppTheme;
 use crate::service::gui::util::{self, format_duration};
 use crate::service::gui::widgets;
@@ -18,11 +19,13 @@ use crate::service::gui::widgets::page::build_page;
 use crate::service::gui::widgets::rule::{default_horizontal_rule, in_between_rule};
 use crate::service::gui::widgets::scrollable::virtualized_vertical_scrollable;
 use crate::service::gui::widgets::text::{
-    default_text, icon_text, left_menu_bold_text, left_menu_sub_text, secondary_text, title_text,
+    build_text, default_text, icon_text, left_menu_bold_text, left_menu_sub_text, secondary_text,
+    title_text,
 };
+use crate::service::gui::widgets::track_overlay::track_overlay;
 use crate::service::playlist::enums::Artist;
 use crate::service::playlist::structs::{Album, PlaylistMetadata, Track};
-use iced::widget::{Column, Image, Row, column, container, row, space, text};
+use iced::widget::{Column, Image, Row, column, container, hover, row, space, text};
 use iced::{Alignment, Element, Length, Padding, Theme};
 use widgets::container::{
     home_menu_widget_container, main_content as main_content_container,
@@ -317,6 +320,7 @@ pub fn home(app: &App) -> Element<'_, Message> {
         notifs,
         NOTIFICATION_RENDER_DATA,
         app.general_cache.active_modal.as_ref(),
+        app,
         theme,
     )
 }
@@ -407,23 +411,45 @@ pub fn player(app: &App) -> Element<'_, Message> {
             }
         });
 
+    let edit_mode = invisible_button_padded(
+        icon_text(
+            icons::SETTINGS,
+            theme.stylesheet().secondary_text(true, true),
+        ),
+        theme,
+    )
+    .height(Length::Fill);
+
     let playlist_info_search = row![
-        title.width(Length::Fill),
+        title,
+        edit_mode,
+        space().width(Length::Fill),
         search_bar.width(Length::Fixed(300.0))
     ];
 
     // create header for tracks
+
     const TRACK_CAGEGORY_SPACING: f32 = 2.0;
-    let tracks_header = row![
-        default_text("#", theme, false, true).width(Length::FillPortion(1)),
-        default_text("Name", theme, false, true).width(Length::FillPortion(8)),
-        default_text("Artist", theme, false, true).width(Length::FillPortion(5)),
-        default_text("Length", theme, false, true).width(Length::FillPortion(2)),
-        default_text("Status", theme, false, true).width(Length::FillPortion(2)),
-        default_text("Actions", theme, false, true).width(Length::FillPortion(3)),
-    ]
-    .spacing(TRACK_CAGEGORY_SPACING)
-    .padding(Padding::ZERO.vertical(5.0));
+    const NUM_WIDTH: u16 = 1;
+    const NAME_WIDTH: u16 = 8;
+    const ARTIST_WIDTH: u16 = 5;
+    const LENGTH_WIDTH: u16 = 2;
+    const STATUS_WIDTH: u16 = 2;
+
+    let tracks_header = {
+        // calculate implicit button padding for header
+        let button_padding = theme.stylesheet().track_button().padding.x();
+
+        row![
+            default_text("#", theme, false, true).width(Length::FillPortion(NUM_WIDTH)),
+            default_text("Name", theme, false, true).width(Length::FillPortion(NAME_WIDTH)),
+            default_text("Artist", theme, false, true).width(Length::FillPortion(ARTIST_WIDTH)),
+            default_text("Length", theme, false, true).width(Length::FillPortion(LENGTH_WIDTH)),
+            default_text("Status", theme, false, true).width(Length::FillPortion(STATUS_WIDTH)),
+        ]
+        .spacing(TRACK_CAGEGORY_SPACING)
+        .padding(Padding::ZERO.vertical(5.0).horizontal(button_padding / 2.0))
+    };
 
     let upper_info = menu_content_container(column![playlist_info_search, tracks_header], theme)
         .height(Length::Fixed(60.0));
@@ -463,38 +489,41 @@ pub fn player(app: &App) -> Element<'_, Message> {
                 TrackDownloadState::NotDownloaded
             };
             // create the button
-            track_button(
+
+            // get text type (normal for valid track, secondary for unavailable)
+            let text_style = if track.unavailable {
+                theme.stylesheet().same_size_secondary_text(true, true)
+            } else {
+                theme.stylesheet().default_text(true, true)
+            };
+
+            let tb = track_button(
+                // double nested row to allow for implicit actions
                 row![
                     // Track index text
-                    default_text(
+                    build_text(
                         format!("{:0>track_count_digits$}.", index.clone() + 1),
-                        theme,
-                        true,
-                        true
+                        text_style
                     )
-                    .width(Length::FillPortion(1)),
+                    .width(Length::FillPortion(NUM_WIDTH)),
                     // Track title text
-                    default_text(track.title.clone(), theme, true, true)
+                    build_text(track.title.clone(), text_style)
                         .width(Length::Fill)
-                        .width(Length::FillPortion(8)),
+                        .width(Length::FillPortion(NAME_WIDTH)),
                     // Track artist text
-                    default_text(artist_name, theme, true, true).width(Length::FillPortion(5)),
+                    build_text(artist_name, text_style).width(Length::FillPortion(ARTIST_WIDTH)),
                     // Track length text
-                    default_text(track_length, theme, true, true).width(Length::FillPortion(2)),
+                    build_text(track_length, text_style).width(Length::FillPortion(LENGTH_WIDTH)),
                     // Track status text
-                    default_text(
+                    build_text(
                         match track_download_state {
                             TrackDownloadState::NotDownloaded => "",
                             TrackDownloadState::Downloading => " ⬇️",
                             TrackDownloadState::Downloaded => " ✅",
                         },
-                        theme,
-                        false,
-                        true
+                        text_style
                     )
-                    .width(Length::FillPortion(2)),
-                    // TODO: Track action buttons
-                    text("").width(Length::FillPortion(3))
+                    .width(Length::FillPortion(STATUS_WIDTH)),
                 ]
                 .spacing(TRACK_CAGEGORY_SPACING),
                 theme,
@@ -502,13 +531,24 @@ pub fn player(app: &App) -> Element<'_, Message> {
             .on_press(Message::Action(Action::PlayTrack {
                 playlist_id: playlist_id_clone.clone(),
                 track_index: *index as u64,
-            }))
-            .into()
-        };
+            }));
 
-    // let track_closure = move |_relative_index: usize,
-    //                           (index, track): &(usize, &Track),
-    //                           theme: &Theme| text("hi").into();
+            // add on over controls
+            let controls = [
+                invisible_button(
+                    icon_text(icons::SETTINGS, theme.stylesheet().title_text(true, true)),
+                    theme,
+                )
+                .into(),
+                invisible_button(
+                    icon_text(icons::BLOCK, theme.stylesheet().title_text(true, true)),
+                    theme,
+                )
+                .into(),
+            ];
+            let overlay = track_overlay(controls, theme);
+            hover(tb, overlay).into()
+        };
 
     let track_text_ss = theme.stylesheet().default_text(false, true);
     let track_button_ss = theme.stylesheet().track_button();
@@ -721,6 +761,7 @@ pub fn player(app: &App) -> Element<'_, Message> {
         None,
         NOTIFICATION_RENDER_DATA,
         app.general_cache.active_modal.as_ref(),
+        app,
         theme,
     )
 }

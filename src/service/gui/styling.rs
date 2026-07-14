@@ -185,18 +185,24 @@ impl ProgressBarStyle {
 
 #[derive(Debug, Clone, Copy)]
 pub struct Stylesheet {
+    // Text
     pub main_text_color: Color,
     pub error_text_color: Color,
     pub default_font: Font,
     pub secondary_text_color: Color,
+
     pub secondary_rule_color: Color,
+
+    // Backgrounds
     pub main_content_bg: Background,
     pub secondary_content_bg: Background,
     pub sub_content_bg: Background,
     pub accent_color_bg: Background,
+    pub interactable_bg: Background,
+    pub overlay_bg: Background,
+
     pub text_input_border_color: Color,
     pub home_menu_widget_border_color: Color,
-    pub interactable_bg: Background,
     pub interactable_color: Color,
     pub default_button_status_bgs: ButtonStatusBackgrounds,
     pub tracklist_button_status_bgs: ButtonStatusBackgrounds,
@@ -305,6 +311,12 @@ impl Stylesheet {
         ContainerStyle {
             bg_color: Some(self.sub_content_bg),
             border: NO_BORDER,
+        }
+    }
+    pub fn overlay_content(&self) -> ContainerStyle {
+        ContainerStyle {
+            bg_color: Some(self.overlay_bg),
+            border: NO_BORDER.rounded(4),
         }
     }
     pub fn home_widget_container(&self) -> ContainerStyle {
@@ -424,6 +436,7 @@ const DARK_STYLESHEET: Stylesheet = Stylesheet {
         disabled: None,
     },
     default_modal_background_alpha: 0.6,
+    overlay_bg: Background::Color(color!(140, 140, 140, 0.5)),
 };
 
 // Tack on app stylesheet data to any theme

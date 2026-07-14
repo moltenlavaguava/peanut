@@ -6,7 +6,8 @@ use crate::{
     service::{
         audio::{enums::LoopPolicy, structs::AudioProgress},
         gui::{
-            enums::{DownloadState, EventMessage, Message, Page, PlayingState},
+            enums::{DownloadState, EventMessage, Page, PlayingState},
+            message::Message,
             widgets::modal::Modal,
         },
         id::structs::Id,
@@ -125,6 +126,7 @@ pub struct PlaylistRenderData {
     pub download_state: DownloadState,
     pub scroll_offset: f32,
     pub track_search_text: String,
+    pub editing: bool,
 }
 pub struct PlaylistInitData {
     pub platform_display_id: Option<String>,

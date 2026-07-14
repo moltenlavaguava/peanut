@@ -1,5 +1,6 @@
-use crate::service::gui::enums::{Action, Message, PlayingState};
+use crate::service::gui::enums::{Action, PlayingState};
 use crate::service::gui::icons;
+use crate::service::gui::message::Message;
 use crate::service::gui::styling::AppTheme;
 use crate::service::gui::widgets::button::invisible_button;
 use crate::service::gui::widgets::notification::NOTIFICATION_PROGRESS_BAR_HEIGHT;
