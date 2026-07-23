@@ -1,6 +1,5 @@
+use crate::styler::styles::{ButtonStatusBackgrounds, Stylesheet};
 use iced::{Background, Font, color};
-
-use crate::service::gui::styler::styles::{ButtonStatusBackgrounds, Stylesheet};
 
 pub const DARK_STYLESHEET: Stylesheet = Stylesheet {
     main_text_color: color!(255, 255, 255),

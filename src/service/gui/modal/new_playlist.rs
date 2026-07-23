@@ -5,13 +5,13 @@ use iced::{
     task::Handle,
     widget::{column, container, row, space},
 };
+use peanut_gui_utils::styler::{AbstractWidget, Styler};
 use url::Url;
 
 use crate::service::gui::{
     App,
     message::Message,
     modal::{AbstractModalMessage, Modalable},
-    styler::{AbstractWidget, Styler},
 };
 
 #[derive(Debug, Clone)]

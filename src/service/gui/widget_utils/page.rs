@@ -2,13 +2,10 @@ use iced::{
     Alignment, Element, Length,
     widget::{Stack, column, container},
 };
+use peanut_gui_utils::styler::{AbstractNotification, Styler};
 
 use crate::service::gui::{
-    App,
-    message::Message,
-    modal::Modal,
-    styler::{AbstractNotification, Styler},
-    widget_utils::notification::NotificationRenderData,
+    App, message::Message, modal::Modal, widget_utils::notification::NotificationRenderData,
 };
 
 pub fn build_page<'a>(

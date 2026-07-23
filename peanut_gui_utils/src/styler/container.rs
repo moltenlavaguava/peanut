@@ -3,7 +3,7 @@ use iced::{
     widget::{Container, container},
 };
 
-use crate::service::gui::styler::{
+use crate::styler::{
     AbstractWidget,
     styles::{ContainerStyle, Stylesheet},
 };

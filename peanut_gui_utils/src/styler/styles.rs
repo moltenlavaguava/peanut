@@ -5,7 +5,7 @@ use iced::{
     widget,
 };
 
-use crate::service::gui::styler::stylesheets;
+use crate::styler::stylesheets;
 
 const NO_BORDER: Border = Border {
     color: Color::TRANSPARENT,

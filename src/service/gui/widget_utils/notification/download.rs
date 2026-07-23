@@ -1,11 +1,8 @@
 use indexmap::IndexMap;
+use peanut_gui_utils::styler::{AbstractNotification, NotificationStyler};
 
 use crate::service::{
-    gui::{
-        message::Message,
-        styler::{AbstractNotification, NotificationStyler},
-        util::truncate_with_ellipsis,
-    },
+    gui::{message::Message, util::truncate_with_ellipsis},
     id::structs::Id,
     playlist::structs::TrackDownloadData,
 };

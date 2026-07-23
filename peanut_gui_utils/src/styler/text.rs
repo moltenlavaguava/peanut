@@ -5,7 +5,7 @@ use iced::{
     widget::{Text, text},
 };
 
-use crate::service::gui::{
+use crate::{
     icons::ICON_FONT,
     styler::{
         AbstractWidget,

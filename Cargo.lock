@@ -3427,6 +3427,7 @@ dependencies = [
  "musicbrainz_rs",
  "num-traits",
  "parking_lot",
+ "peanut_gui_utils",
  "rand 0.10.2",
  "regex",
  "reqwest 0.13.4",
@@ -3439,6 +3440,14 @@ dependencies = [
  "tokio",
  "tokio-util",
  "url",
+]
+
+[[package]]
+name = "peanut_gui_utils"
+version = "0.1.0"
+dependencies = [
+ "iced",
+ "num-traits",
 ]
 
 [[package]]

@@ -1,8 +1,8 @@
 use crate::service::gui::message::Message;
 use crate::service::gui::structs::{PlaylistInitData, PlaylistInitId};
-use crate::service::gui::styler::{AbstractNotification, NotificationStyler};
 
 use indexmap::IndexMap;
+use peanut_gui_utils::styler::{AbstractNotification, NotificationStyler};
 
 /// Prebuilds a notification for showing actively downloading (initializing) playlists.
 pub fn initialization_notification<'a>(

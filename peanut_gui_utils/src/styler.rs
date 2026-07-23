@@ -1,7 +1,5 @@
 use iced::Element;
 
-use crate::service::gui::styler::styles::Stylesheet;
-
 mod styles;
 mod stylesheets;
 
@@ -18,6 +16,8 @@ mod text_input;
 mod track_overlay;
 
 // re-exports
+
+use crate::styler::styles::Stylesheet;
 
 pub use {
     button::{AbstractButton, ButtonStyler},

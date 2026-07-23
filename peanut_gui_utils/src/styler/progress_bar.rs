@@ -5,7 +5,7 @@ use iced::{
     widget::{ProgressBar, progress_bar},
 };
 
-use crate::service::gui::styler::{
+use crate::styler::{
     AbstractWidget,
     styles::{ProgressBarStyle, Stylesheet},
 };

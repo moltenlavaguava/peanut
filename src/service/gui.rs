@@ -1,6 +1,7 @@
 use iced::event::{self, Status};
 use iced::{Element, Subscription, Task, Theme};
 use indexmap::IndexMap;
+use peanut_gui_utils::styler::Styler;
 use std::collections::{HashMap, HashSet, VecDeque};
 use tokio::sync::{mpsc, oneshot};
 use url::Url;
@@ -11,7 +12,6 @@ use crate::service::gui::structs::{
     HomePlaylistsWidgetData, HomeTracksWidgetData, IdCounter, PlaylistInitData, PlaylistInitId,
     PlaylistInitIdCounter, PlaylistRenderData, TaskId,
 };
-use crate::service::gui::styler::Styler;
 use crate::service::id::structs::Id;
 use crate::service::playlist::PlaylistSender;
 use crate::service::playlist::enums::PlaylistMessage;
@@ -20,15 +20,12 @@ use builders::{home, player};
 use enums::{EventMessage, Page};
 
 mod builders;
-mod custom_widgets;
 pub mod enums;
-mod icons;
 pub mod logging;
 mod manage;
 pub mod message;
 mod modal;
 pub mod structs;
-pub mod styler;
 mod util;
 mod widget_utils;
 

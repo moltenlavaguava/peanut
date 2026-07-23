@@ -13,6 +13,25 @@ use iced::{
     widget::scrollable::{Status, Style, StyleFn},
 };
 
+/// Contains data needed to render a virtualized scrollable.
+pub struct VirtualScrollableData<'a, Message> {
+    pub line_height: f32,
+    pub item_count: usize,
+    pub widget_fn: Box<dyn Fn(usize) -> Element<'a, Message> + 'a>,
+}
+impl<'a, Message> VirtualScrollableData<'a, Message> {
+    pub fn new<T>(line_height: f32, item_count: usize, widget_fn: T) -> Self
+    where
+        T: Fn(usize) -> Element<'a, Message> + 'a,
+    {
+        Self {
+            line_height,
+            item_count,
+            widget_fn: Box::new(widget_fn),
+        }
+    }
+}
+
 pub struct VirtualizedScrollable<'a, Message, Theme = iced::Theme, Renderer = iced::Renderer>
 where
     Theme: iced::widget::scrollable::Catalog,
@@ -186,10 +205,15 @@ where
     fn diff(&mut self, tree: &mut Tree) {
         let state: &mut ScrollableState = tree.state.downcast_mut();
 
-        let start_index = state.last_start_index;
-        let end_index = state.last_end_index;
+        // Defensively clamp cached indices to the new smaller bounds
+        let start_index = state.last_start_index.min(self.item_count);
+        let end_index = state.last_end_index.min(self.item_count);
+        let start_index = start_index.min(end_index);
 
-        // Build and store the elements directly inside self to extend their lifetime
+        state.last_start_index = start_index;
+        state.last_end_index = end_index;
+
+        // Build and store the elements directly inside self to extend their lifetime safely
         self.visible_elements = (start_index..end_index)
             .map(|i| (self.widget_fn)(i))
             .collect();
@@ -289,8 +313,10 @@ where
         let state: &ScrollableState = tree.state.downcast_ref();
         let bounds = layout.bounds();
 
-        let start_index = state.last_start_index;
-        let end_index = state.last_end_index;
+        // Defensive clamping against shrinking datasets
+        let start_index = state.last_start_index.min(self.item_count);
+        let end_index = state.last_end_index.min(self.item_count);
+        let start_index = start_index.min(end_index);
 
         let total_content_height = self.item_height * self.item_count as f32;
         let mut is_scrollbar_hovered = false;
@@ -452,9 +478,18 @@ where
         let scrollbar_ratio = bounds.height / total_content_height;
         let handle_height = (track_height * scrollbar_ratio).max(20.0);
 
-        // Scoped access to state keeps borrows separate and avoids E0499
+        // Scoped access to state keeps borrows separate, avoids E0499, and safely clamps shrinking datasets
         let (_scroll_offset, start_index, end_index, is_scrollbar_hovered) = {
             let state: &mut ScrollableState = tree.state.downcast_mut();
+
+            // Guard against shrinking item counts
+            state.scroll_offset = state.scroll_offset.clamp(0.0, max_scroll);
+            let start_index = state.last_start_index.min(self.item_count);
+            let end_index = state.last_end_index.min(self.item_count);
+            let start_index = start_index.min(end_index);
+
+            state.last_start_index = start_index;
+            state.last_end_index = end_index;
 
             let handle_y_relative = if total_content_height > bounds.height {
                 (state.scroll_offset / (total_content_height - bounds.height))
@@ -603,8 +638,10 @@ where
         let state: &ScrollableState = tree.state.downcast_ref();
         let bounds = layout.bounds();
 
-        let start_index = state.last_start_index;
-        let end_index = state.last_end_index;
+        // Defensive clamping against shrinking datasets
+        let start_index = state.last_start_index.min(self.item_count);
+        let end_index = state.last_end_index.min(self.item_count);
+        let start_index = start_index.min(end_index);
 
         let total_content_height = self.item_height * self.item_count as f32;
         let mut is_scrollbar_hovered = false;

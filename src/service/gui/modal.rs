@@ -4,8 +4,7 @@ use iced::{
     Element, Length, Padding, Task,
     widget::{column, container, opaque, space},
 };
-
-use crate::service::gui::styler::Styler;
+use peanut_gui_utils::styler::{AbstractWidget, Styler};
 
 pub mod edit_playlist;
 pub mod new_playlist;
@@ -101,7 +100,10 @@ where
             ModalFillAmount::Fill => modal.height(Length::Fill).into(),
         };
 
-        cs.default_modal_background(sized_modal).into()
+        opaque(
+            cs.default_modal_background(sized_modal)
+                .map(|c| c.center(Length::Fill)),
+        )
     }
 
     fn update(&mut self, app: &mut App, message: Arc<dyn Any + Send + Sync>) -> Task<Message> {

@@ -3,13 +3,12 @@ use iced::{
     widget::{Scrollable, scrollable},
 };
 
-use crate::service::gui::{
-    custom_widgets::virtualized_scrollable::VirtualizedScrollable,
+use crate::{
+    custom_widgets::virtualized_scrollable::{VirtualScrollableData, VirtualizedScrollable},
     styler::{
         AbstractWidget,
         styles::{ContainerStyle, ScrollableStyle, Stylesheet},
     },
-    widget_utils::scrollable::VirtualScrollableData,
 };
 
 /// Simple marker trait for categorizing scrollables.

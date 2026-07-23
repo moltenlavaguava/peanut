@@ -1,11 +1,11 @@
 use crate::service::gui::enums::{Action, PlayingState};
-use crate::service::gui::icons::{self, IconChar};
 use crate::service::gui::message::Message;
-use crate::service::gui::styler::{AbstractButton, AbstractNotification, AbstractWidget, Styler};
 use crate::service::{gui::structs::PlaylistRenderData, id::structs::Id};
 use iced::widget::{container, row};
 use iced::{Alignment, Length};
 use indexmap::IndexMap;
+use peanut_gui_utils::icons::{self, IconChar};
+use peanut_gui_utils::styler::{AbstractButton, AbstractNotification, AbstractWidget, Styler};
 
 pub fn playing_notification<'a>(
     playlist_render_data: &'a PlaylistRenderData,

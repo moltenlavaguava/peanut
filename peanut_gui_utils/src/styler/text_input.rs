@@ -3,7 +3,7 @@ use iced::{
     widget::{TextInput, text_input},
 };
 
-use crate::service::gui::styler::{
+use crate::styler::{
     AbstractWidget,
     styles::{Stylesheet, TextInputStyle},
 };

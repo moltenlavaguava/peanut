@@ -5,7 +5,7 @@ use iced::{
     widget::{hover, text},
 };
 
-use crate::service::gui::styler::{
+use crate::styler::{
     AbstractWidget,
     container::{AbstractContainer, ContainerStyler},
     progress_bar::ProgressBarStyler,

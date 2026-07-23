@@ -5,7 +5,7 @@ use iced::{
     widget::{Slider, slider},
 };
 
-use crate::service::gui::styler::{
+use crate::styler::{
     AbstractWidget,
     styles::{SliderStyle, Stylesheet},
 };

@@ -3,20 +3,20 @@ use crate::service::audio::enums::AlbumKind;
 use crate::service::file;
 use crate::service::file::enums::TrackDownloadState;
 use crate::service::gui::enums::{Action, DownloadState, Page, PlayingState};
-use crate::service::gui::icons::{self};
 use crate::service::gui::message::Message;
-use crate::service::gui::styler::{AbstractWidget, Styler};
 use crate::service::gui::util::{self, format_duration};
 use crate::service::gui::widget_utils::notification::NotificationRenderData;
 use crate::service::gui::widget_utils::notification::download::download_notification_list;
 use crate::service::gui::widget_utils::notification::init::initialization_notification_list;
 use crate::service::gui::widget_utils::notification::playing::playing_notification_list;
 use crate::service::gui::widget_utils::page::build_page;
-use crate::service::gui::widget_utils::scrollable::VirtualScrollableData;
 use crate::service::playlist::enums::Artist;
 use crate::service::playlist::structs::Track;
 use iced::widget::{self, Column, Image, Row, column, hover, row, space};
 use iced::{Alignment, Element, Length, Padding};
+use peanut_gui_utils::custom_widgets::virtualized_scrollable::VirtualScrollableData;
+use peanut_gui_utils::icons;
+use peanut_gui_utils::styler::{AbstractWidget, Styler};
 
 // page factory functions
 const HOME_WIDGET_SPACING: f32 = 10.0;
@@ -35,9 +35,7 @@ pub fn home<'a>(app: &'a App, styler: &Styler<'a>) -> Element<'a, Message> {
     let scrollable = styler.scrollable();
     let notification = styler.notification();
 
-    let title_txt = button
-        .track(text.default("Home"))
-        .map(|b| b.on_press(Message::None));
+    let title_txt = text.title("Home");
 
     let new_playlist = button
         .default_text("New")

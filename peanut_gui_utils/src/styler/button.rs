@@ -3,7 +3,7 @@ use iced::{
     widget::{Button, button, text},
 };
 
-use crate::service::gui::styler::{
+use crate::styler::{
     AbstractWidget,
     styles::{ButtonStyle, Stylesheet},
     text::TextStyler,

@@ -36,6 +36,4 @@ thiserror = "2.0.18"
 log = "0.4.30"
 colored = "3.1.1"
 num-traits = "0.2.19"
-
-[profile.release]
-debug = true
+peanut_gui_utils = { path = "peanut_gui_utils" }

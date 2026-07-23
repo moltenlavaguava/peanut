@@ -5,7 +5,7 @@ use iced::{
     widget::{self, Rule},
 };
 
-use crate::service::gui::styler::{
+use crate::styler::{
     AbstractWidget,
     styles::{RuleStyle, Stylesheet},
 };
