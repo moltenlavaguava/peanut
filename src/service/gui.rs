@@ -11,6 +11,7 @@ use crate::service::gui::structs::{
     HomePlaylistsWidgetData, HomeTracksWidgetData, IdCounter, PlaylistInitData, PlaylistInitId,
     PlaylistInitIdCounter, PlaylistRenderData, TaskId,
 };
+use crate::service::gui::styler::Styler;
 use crate::service::id::structs::Id;
 use crate::service::playlist::PlaylistSender;
 use crate::service::playlist::enums::PlaylistMessage;
@@ -19,14 +20,17 @@ use builders::{home, player};
 use enums::{EventMessage, Page};
 
 mod builders;
+mod custom_widgets;
 pub mod enums;
 mod icons;
 pub mod logging;
 mod manage;
 pub mod message;
+mod modal;
 pub mod structs;
 pub mod styler;
 mod util;
+mod widget_utils;
 
 const RECENT_PLAYLIST_SIZE: usize = 3;
 const ALBUM_DISPLAY_SIZE: usize = 3;
@@ -116,9 +120,10 @@ impl App {
     }
 
     fn view(&self) -> Element<'_, Message> {
+        let styler = Styler::new(&self.theme);
         match self.management.current_page {
-            Page::Home => home(&self),
-            Page::Player { playlist_id: _ } => player(&self),
+            Page::Home => home(&self, &styler),
+            Page::Player { playlist_id: _ } => player(&self, &styler),
         }
     }
     fn subscription(&self) -> Subscription<Message> {
@@ -217,8 +222,8 @@ async fn submit_playlist_url(
             let handle = ReceiverHandle::new(task_id, raw_recv);
             Message::PlaylistInitTaskStarted(task_id, playlist_init_id, handle)
         }
-        Err(_) => {
-            log::info!("something went wrong when submitting playlist url?");
+        Err(e) => {
+            log::error!("error occured when submitting playlist url: {e}");
             Message::None
         }
     }

@@ -1,29 +1,28 @@
 use iced::{
-    Alignment, Element, Length, Theme,
+    Alignment, Element, Length,
     widget::{Stack, column, container},
 };
 
 use crate::service::gui::{
     App,
     message::Message,
-    widgets::{
-        modal::Modal,
-        notification::{Notification, NotificationRenderData},
-    },
+    modal::Modal,
+    styler::{AbstractNotification, Styler},
+    widget_utils::notification::NotificationRenderData,
 };
 
 pub fn build_page<'a>(
     content: impl Into<Element<'a, Message>>,
-    notifications: Option<Vec<Notification<'a>>>,
+    notifications: Option<Vec<AbstractNotification<'a, Message>>>,
     notification_render_data: NotificationRenderData,
-    modal: Option<&'a Modal>,
-    app: &App,
-    theme: &Theme,
+    modal: Option<&'a Modal<App, Message>>,
+    app: &'a App,
+    styler: &Styler<'a>,
 ) -> Element<'a, Message> {
     let mut stack = Stack::new().push(content);
     if let Some(notifications) = notifications {
         // build the notification list
-        let n_list = notifications.into_iter().map(|n| n.view(theme));
+        let n_list = notifications.into_iter().map(|n| n.into());
         let n_col = column(n_list)
             .spacing(notification_render_data.spacing)
             .align_x(Alignment::End);
@@ -35,7 +34,7 @@ pub fn build_page<'a>(
     }
     if let Some(modal) = modal {
         // add the modal on top of everything else
-        let content = modal.view(app, theme);
+        let content = modal.view(app, styler);
         stack = stack.push(content);
     }
     stack.into()

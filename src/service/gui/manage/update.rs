@@ -12,10 +12,10 @@ use crate::service::{
         App,
         enums::{Action, DownloadState, EventMessage, Page, PlayingState},
         message::Message,
+        modal::{Modal, new_playlist::NewPlaylistModal},
         structs::{PlaylistInitData, PlaylistRenderData},
         submit_playlist_url,
         util::{self, delay_task},
-        widgets::modal::new_playlist::NewPlaylistModal,
     },
     playlist::{enums::PlaylistInitStatus, structs::Tracklist},
 };
@@ -705,7 +705,7 @@ pub fn update(app: &mut App, message: Message) -> Task<Message> {
         }
         Message::ModalMessage(mmsg) => {
             if let Some(mut modal) = app.general_cache.active_modal.take() {
-                let t = modal.update(app, mmsg);
+                let t = modal.update(app, mmsg.msg);
                 app.general_cache.active_modal = Some(modal);
                 t
             } else {
@@ -715,7 +715,7 @@ pub fn update(app: &mut App, message: Message) -> Task<Message> {
         Message::NewPlaylist => {
             // set the current modal to the new playlist modal,
             // regardless of what was previously there
-            app.general_cache.active_modal = Some(NewPlaylistModal::new().into());
+            app.general_cache.active_modal = Some(Modal::new(NewPlaylistModal::new()));
             Task::none()
         }
         Message::HideModal => {

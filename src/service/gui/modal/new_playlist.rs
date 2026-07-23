@@ -3,23 +3,15 @@ use std::time::Duration;
 use iced::{
     Element, Length, Padding, Task,
     task::Handle,
-    widget::{container, row, space},
+    widget::{column, container, row, space},
 };
 use url::Url;
 
 use crate::service::gui::{
     App,
     message::Message,
-    widgets::{
-        button::{default_text_button, secondary_text_button},
-        modal::{
-            AbstractModal,
-            AbstractModalMessage::{self, Global, Local},
-            Modal, column,
-        },
-        text::{error_text, title_text},
-        text_input::default_text_input,
-    },
+    modal::{AbstractModalMessage, Modalable},
+    styler::{AbstractWidget, Styler},
 };
 
 #[derive(Debug, Clone)]
@@ -31,38 +23,57 @@ pub enum NewPlaylistModalMsg {
     CheckSubmitURL,
 }
 
+/// Simple alias for easier typing
+type LocalMessage = NewPlaylistModalMsg;
+
 #[derive(Debug, Clone)]
 pub struct NewPlaylistModal {
     url_text: String,
     url_error: Option<String>,
     error_timer_handle: Option<Handle>,
 }
-impl AbstractModal<Message> for NewPlaylistModal {
-    type ModalMsg = NewPlaylistModalMsg;
-    type App = App;
+impl Modalable<App, Message> for NewPlaylistModal {
+    type Msg = NewPlaylistModalMsg;
 
-    fn view(
-        &self,
-        app: &Self::App,
-        theme: &iced::Theme,
-    ) -> Element<'_, AbstractModalMessage<Self::ModalMsg, Message>> {
+    fn view<'a>(
+        &'a self,
+        _app: &'a App,
+        styler: &Styler,
+    ) -> Element<'a, AbstractModalMessage<Self::Msg, Message>> {
+        // stylers
+        let ts = styler.text();
+        let bs = styler.button();
+        let tis = styler.text_input();
+
         // build new playlist modal
-        let title = title_text("New Playlist", theme, true, true);
-        let playlist_url_box = default_text_input("Youtube Playlist URL", &self.url_text, theme)
-            .on_input(|s| Local(NewPlaylistModalMsg::UrlTextUpdate(s)))
-            .on_paste(|s| Local(NewPlaylistModalMsg::UrlTextUpdate(s)))
-            .on_submit(Local(NewPlaylistModalMsg::CheckSubmitURL));
+        let title = ts.title("New Playlist").build();
+        let playlist_url_box = tis
+            .default("Youtube Playlist URL", &self.url_text)
+            .map(|ti| {
+                ti.on_input(|s| LocalMessage::UrlTextUpdate(s))
+                    .on_paste(|s| LocalMessage::UrlTextUpdate(s))
+                    .on_submit(LocalMessage::CheckSubmitURL)
+            })
+            .build()
+            .map(AbstractModalMessage::Local);
+
         let mut playlist_data = column![playlist_url_box];
         if let Some(et) = &self.url_error {
-            playlist_data =
-                playlist_data.push(error_text(format!("Error: {}", et), theme, true, true))
+            playlist_data = playlist_data.push(ts.error(format!("Error: {}", et)))
         } else {
-            playlist_data = playlist_data.push(error_text("", theme, true, true))
+            playlist_data = playlist_data.push(ts.error(""))
         }
 
-        let playlist_submit = default_text_button("Submit", theme)
-            .on_press(Local(NewPlaylistModalMsg::CheckSubmitURL));
-        let cancel = secondary_text_button("Cancel", theme).on_press(Global(Message::HideModal));
+        let playlist_submit = bs
+            .default_text("Submit")
+            .map(|b| b.on_press(LocalMessage::CheckSubmitURL))
+            .build()
+            .map(AbstractModalMessage::Local);
+        let cancel = bs
+            .secondary_text("Cancel")
+            .map(|b| b.on_press(Message::HideModal))
+            .build()
+            .map(AbstractModalMessage::Global);
         let buttons_row = row![space().width(Length::Fill), cancel, playlist_submit].spacing(10);
         container(column![title, playlist_data, buttons_row].spacing(10.0))
             .width(Length::Fixed(400.0))
@@ -72,9 +83,9 @@ impl AbstractModal<Message> for NewPlaylistModal {
 
     fn update(
         &mut self,
-        app: &mut Self::App,
-        message: Self::ModalMsg,
-    ) -> iced::Task<AbstractModalMessage<Self::ModalMsg, Message>> {
+        _app: &mut App,
+        message: Self::Msg,
+    ) -> iced::Task<AbstractModalMessage<Self::Msg, Message>> {
         match message {
             NewPlaylistModalMsg::UrlTextUpdate(s) => {
                 self.url_text = s;
@@ -87,26 +98,30 @@ impl AbstractModal<Message> for NewPlaylistModal {
                         // check 2: make sure url is valid youtube url
                         if !matches!(u.domain(), Some(d) if d == "www.youtube.com" || d == "www.youtu.be")
                         {
-                            return Task::done(Local(NewPlaylistModalMsg::PlaylistURLError(
-                                String::from("Input (probably) isn't a valid YT URL"),
-                            )));
+                            return Task::done(LocalMessage::PlaylistURLError(String::from(
+                                "Input (probably) isn't a valid YT URL",
+                            )))
+                            .map(AbstractModalMessage::Local);
                         }
                         // check 3: make sure we're on 'playlist' and not 'watch'
                         if u.path() != "/playlist" {
-                            return Task::done(Local(NewPlaylistModalMsg::PlaylistURLError(
-                                String::from("Only playlist URLs are accepted currently :("),
-                            )));
+                            return Task::done(LocalMessage::PlaylistURLError(String::from(
+                                "Only playlist URLs are accepted currently :(",
+                            )))
+                            .map(AbstractModalMessage::Local);
                         }
                     }
                     Err(_) => {
-                        return Task::done(Local(NewPlaylistModalMsg::PlaylistURLError(
-                            String::from("Failed to parse URL"),
-                        )));
+                        return Task::done(LocalMessage::PlaylistURLError(String::from(
+                            "Failed to parse URL",
+                        )))
+                        .map(AbstractModalMessage::Local);
                     }
                 };
                 Task::batch(vec![
-                    Task::done(Global(Message::PlaylistURLSubmit(self.url_text.clone()))),
-                    Task::done(Global(Message::HideModal)),
+                    Task::done(Message::PlaylistURLSubmit(self.url_text.clone()))
+                        .map(AbstractModalMessage::Global),
+                    Task::done(Message::HideModal).map(AbstractModalMessage::Global),
                 ])
             }
             NewPlaylistModalMsg::PlaylistURLError(e) => {
@@ -135,11 +150,7 @@ impl AbstractModal<Message> for NewPlaylistModal {
         }
     }
 }
-impl Into<Modal> for NewPlaylistModal {
-    fn into(self) -> Modal {
-        Modal::NewPlaylist(self)
-    }
-}
+
 impl NewPlaylistModal {
     pub fn new() -> Self {
         Self {

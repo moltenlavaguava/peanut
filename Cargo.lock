@@ -3425,6 +3425,7 @@ dependencies = [
  "lazy_static",
  "log",
  "musicbrainz_rs",
+ "num-traits",
  "parking_lot",
  "rand 0.10.2",
  "regex",

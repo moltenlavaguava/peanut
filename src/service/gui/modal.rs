@@ -1,18 +1,11 @@
-use std::fmt::Debug;
+use std::{any::Any, fmt::Debug, sync::Arc};
 
 use iced::{
-    Element, Length, Padding, Task, Theme,
-    widget::{column, container, mouse_area, opaque, space},
+    Element, Length, Padding, Task,
+    widget::{column, container, opaque, space},
 };
 
-use crate::service::gui::{
-    App,
-    message::Message,
-    widgets::{
-        container::{default_modal_background_container, default_modal_container},
-        modal::new_playlist::{NewPlaylistModal, NewPlaylistModalMsg},
-    },
-};
+use crate::service::gui::styler::Styler;
 
 pub mod edit_playlist;
 pub mod new_playlist;
@@ -23,63 +16,14 @@ enum AbstractModalMessage<Local, Global> {
     Global(Global),
 }
 
-trait AbstractModal<Global: 'static>: Into<Modal> {
-    type ModalMsg;
-    type App;
-    // Only creates interior content. Does not make or handle modal mangement / container.
-    fn view(
-        &self,
-        app: &Self::App,
-        theme: &Theme,
-    ) -> Element<'_, AbstractModalMessage<Self::ModalMsg, Global>>;
-    fn update(
-        &mut self,
-        app: &mut Self::App,
-        message: Self::ModalMsg,
-    ) -> Task<AbstractModalMessage<Self::ModalMsg, Message>>;
-    // Wrapper to create the modal container body (centered)
-    fn build(
-        &self,
-        app: &Self::App,
-        theme: &Theme,
-    ) -> Element<'_, AbstractModalMessage<Self::ModalMsg, Global>> {
-        // make main container opaque to make mouse clicks on modal itself not kill it
-        let modal = container(opaque(
-            default_modal_container(self.view(app, theme), theme).height(Length::Fill),
-        ));
-        // customize modal sizing
-        let sized_modal: Element<AbstractModalMessage<Self::ModalMsg, Global>> =
-            match self.fill_height() {
-                ModalFillAmount::Shrink => modal.height(Length::Shrink).into(),
-                ModalFillAmount::FillPercentage(p) => {
-                    // create spacers on top and bottom
-                    let sh = (200 - 2 * p) / 2;
-                    column![
-                        space().height(Length::FillPortion(sh)),
-                        modal.height(Length::FillPortion(2 * p)),
-                        space().height(Length::FillPortion(sh))
-                    ]
-                    .into()
-                }
-                ModalFillAmount::Offset(o) => {
-                    // add padding to top and bottom
-                    container(modal).padding(Padding::ZERO.vertical(o)).into()
-                }
-                ModalFillAmount::Fill => modal.height(Length::Fill).into(),
-            };
-        default_modal_background_container(sized_modal, theme)
-            .center(Length::Fill)
-            .into()
-    }
-    fn fill_height(&self) -> ModalFillAmount {
-        ModalFillAmount::Shrink
-    }
-}
-
 #[derive(Debug, Clone)]
-pub enum ModalMessage {
-    NewPlaylist(NewPlaylistModalMsg),
-    HideModal,
+pub struct ModalMessage {
+    pub msg: Arc<dyn Any + Send + Sync>,
+}
+impl ModalMessage {
+    pub fn new(msg: impl Any + Send + Sync) -> Self {
+        Self { msg: Arc::new(msg) }
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -91,33 +35,109 @@ enum ModalFillAmount {
     Offset(u32),
 }
 
-#[derive(Debug, Clone)]
-pub enum Modal {
-    NewPlaylist(NewPlaylistModal),
+pub trait ModalWrapper<App, Message>
+where
+    Message: Clone,
+{
+    fn view<'a>(&'a self, app: &'a App, styler: &Styler) -> Element<'a, Message>;
+    fn update(&mut self, app: &mut App, message: Arc<dyn Any + Send + Sync>) -> Task<Message>;
 }
-impl Modal {
-    pub fn view(&self, app: &App, theme: &Theme) -> Element<'_, Message> {
-        let main_modal_content = match self {
-            Self::NewPlaylist(m) => m.build(app, theme).map(|abstract_msg| match abstract_msg {
-                AbstractModalMessage::Local(l) => {
-                    Message::ModalMessage(ModalMessage::NewPlaylist(l))
-                }
-                AbstractModalMessage::Global(g) => g,
-            }),
-        };
-        opaque(mouse_area(main_modal_content).on_press(Message::HideModal))
+
+trait Modalable<App, Message>
+where
+    Message: Clone,
+{
+    type Msg: Send + Sync + 'static;
+
+    fn view<'a>(
+        &'a self,
+        app: &'a App,
+        styler: &Styler,
+    ) -> Element<'a, AbstractModalMessage<Self::Msg, Message>>;
+    fn update(
+        &mut self,
+        app: &mut App,
+        message: Self::Msg,
+    ) -> Task<AbstractModalMessage<Self::Msg, Message>>;
+
+    fn fill_height(&self) -> ModalFillAmount {
+        ModalFillAmount::Shrink
     }
-    pub fn update(&mut self, app: &mut App, msg: ModalMessage) -> Task<Message> {
-        match (self, msg) {
-            (Modal::NewPlaylist(w), ModalMessage::NewPlaylist(m)) => {
-                w.update(app, m).map(|bm| match bm {
-                    AbstractModalMessage::Local(l) => {
-                        Message::ModalMessage(ModalMessage::NewPlaylist(l))
-                    }
-                    AbstractModalMessage::Global(g) => g,
-                })
+}
+
+impl<App, Message, T> ModalWrapper<App, Message> for T
+where
+    T: Modalable<App, Message> + 'static,
+    T::Msg: Clone + Send + Sync + 'static,
+    Message: Clone + From<ModalMessage> + Send + Sync + 'static,
+{
+    fn view<'a>(&'a self, app: &'a App, styler: &Styler) -> Element<'a, Message> {
+        // stylers
+        let cs = styler.container();
+
+        let content = self.view(app, styler).map(|modal_msg| match modal_msg {
+            AbstractModalMessage::Local(l) => Message::from(ModalMessage::new(l)),
+            AbstractModalMessage::Global(g) => g,
+        });
+        let modal = container(opaque(cs.default_modal(content)));
+
+        // center modal in middle of the screen
+        let sized_modal: Element<_> = match self.fill_height() {
+            ModalFillAmount::Shrink => modal.height(Length::Shrink).into(),
+            ModalFillAmount::FillPercentage(p) => {
+                // create spacers on top and bottom
+                let sh = (200 - 2 * p) / 2;
+                column![
+                    space().height(Length::FillPortion(sh)),
+                    modal.height(Length::FillPortion(2 * p)),
+                    space().height(Length::FillPortion(sh))
+                ]
+                .into()
             }
-            _ => Task::none(),
+            ModalFillAmount::Offset(o) => {
+                // add padding to top and bottom
+                container(modal).padding(Padding::ZERO.vertical(o)).into()
+            }
+            ModalFillAmount::Fill => modal.height(Length::Fill).into(),
+        };
+
+        cs.default_modal_background(sized_modal).into()
+    }
+
+    fn update(&mut self, app: &mut App, message: Arc<dyn Any + Send + Sync>) -> Task<Message> {
+        let local_msg: Result<Arc<T::Msg>, _> = message.downcast();
+        if let Ok(local_msg) = local_msg {
+            let lm: T::Msg = Arc::unwrap_or_clone(local_msg);
+            let task = self.update(app, lm);
+            task.map(|m| match m {
+                AbstractModalMessage::Local(l) => Message::from(ModalMessage::new(l)),
+                AbstractModalMessage::Global(g) => g,
+            })
+        } else {
+            Task::none()
         }
+    }
+}
+
+pub struct Modal<App, Message>
+where
+    Message: Clone,
+{
+    inner: Box<dyn ModalWrapper<App, Message>>,
+}
+impl<App, Message> Modal<App, Message>
+where
+    Message: Clone,
+{
+    pub fn new(modal: impl ModalWrapper<App, Message> + 'static) -> Self {
+        Self {
+            inner: Box::new(modal),
+        }
+    }
+    pub fn view<'a>(&'a self, app: &'a App, styler: &Styler) -> Element<'a, Message> {
+        self.inner.view(app, styler)
+    }
+    pub fn update(&mut self, app: &mut App, message: Arc<dyn Any + Send + Sync>) -> Task<Message> {
+        self.inner.update(app, message)
     }
 }

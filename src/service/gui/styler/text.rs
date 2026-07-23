@@ -1,28 +1,37 @@
+use std::marker::PhantomData;
+
 use iced::{
-    Alignment, Pixels,
+    Alignment, Element, Pixels,
     widget::{Text, text},
 };
 
 use crate::service::gui::{
     icons::ICON_FONT,
-    styler::styles::{Stylesheet, TextStyle},
+    styler::{
+        AbstractWidget,
+        styles::{Stylesheet, TextStyle},
+    },
 };
 
-/// Configuration for `Text` widget that allows for the builder pattern. Requires a build function to convert to actual text.
-pub struct AbstractText<'a> {
+/// Configuration for [`Text`] widget that allows for the builder pattern. Requires a build method to convert to actual text.
+pub struct AbstractText<'a, Message> {
     text: text::Fragment<'a>,
     wrap: bool,
     center_y: bool,
     style: TextStyle,
+    map: Option<Box<dyn FnOnce(Text<'a>) -> Text<'a> + 'a>>,
+    _d: PhantomData<Message>,
 }
-impl<'a> AbstractText<'a> {
-    /// Creates a new `AbstractText`.
+impl<'a, Message> AbstractText<'a, Message> {
+    /// Creates a new [`AbstractText`].
     pub fn new(text: impl text::IntoFragment<'a>, style: TextStyle) -> Self {
         Self {
             text: text.into_fragment(),
             wrap: true,
             center_y: true,
             style,
+            map: None,
+            _d: PhantomData,
         }
     }
     /// Allows the wrap property to be modified. Dictates if text will overflow onto more than one line if it cannot fit in one.
@@ -42,8 +51,21 @@ impl<'a> AbstractText<'a> {
         self.style.font = ICON_FONT;
         self
     }
-    /// Converts the `AbstractText` into an actual `Text` widget.
-    pub fn build(self) -> Text<'a> {
+    /// Calculate the height of this [`Text`] widget. Currently
+    /// only factors in text size. **Important:** only
+    /// accurate when text occupies one line and the widget height
+    /// is not manually changed.
+    pub fn height(&self) -> f32 {
+        self.style.text_size
+    }
+}
+impl<'a, Message> AbstractWidget<'a, Text<'a>> for AbstractText<'a, Message>
+where
+    Message: Clone + 'a,
+{
+    type Message = Message;
+
+    fn build(self) -> Element<'a, Message> {
         let mut t = text(self.text)
             .size(Pixels(self.style.text_size))
             .font(self.style.font);
@@ -59,54 +81,103 @@ impl<'a> AbstractText<'a> {
         }
 
         // apply main style
-        t.style(self.style.style())
+        t = t.style(self.style.style());
+        if let Some(map) = self.map {
+            map(t).into()
+        } else {
+            t.into()
+        }
+    }
+
+    fn map(mut self, map: impl FnOnce(Text<'a>) -> Text<'a> + 'a) -> Self {
+        self.map = Some(Box::new(map));
+        self
+    }
+}
+
+impl<'a, Message> From<AbstractText<'a, Message>> for Element<'a, Message>
+where
+    Message: Clone + 'a,
+{
+    fn from(value: AbstractText<'a, Message>) -> Self {
+        value.build()
     }
 }
 
 /// Provides helper methods for all text styling needs. Creates text widgets with an implicit theme.
-pub struct TextStyler {
-    stylesheet: &'static Stylesheet,
+#[derive(Debug, Clone)]
+pub struct TextStyler<'s> {
+    stylesheet: &'s Stylesheet,
 }
-impl TextStyler {
+impl<'s> TextStyler<'s> {
     /// Creates a new TextStyler.
-    pub fn new(stylesheet: &'static Stylesheet) -> Self {
+    pub fn new(stylesheet: &'s Stylesheet) -> Self {
         Self { stylesheet }
     }
-    /// Default text.
-    pub fn default<'a>(&self, text: impl text::IntoFragment<'a>) -> AbstractText<'a> {
-        let style = self.stylesheet.default_text();
+    /// Manually create an [`AbstractText`] instance using a provided style.
+    pub fn manual<'a, Message>(
+        &self,
+        text: impl text::IntoFragment<'a>,
+        style: TextStyle,
+    ) -> AbstractText<'a, Message> {
         AbstractText::new(text, style)
+    }
+    /// Default text.
+    pub fn default<'a, Message>(
+        &self,
+        text: impl text::IntoFragment<'a>,
+    ) -> AbstractText<'a, Message> {
+        let style = self.stylesheet.default_text();
+        self.manual(text, style)
     }
     /// Secondary text. Implied to be smaller and a less standout color than primary text.
-    pub fn secondary<'a>(&self, text: impl text::IntoFragment<'a>) -> AbstractText<'a> {
+    pub fn secondary<'a, Message>(
+        &self,
+        text: impl text::IntoFragment<'a>,
+    ) -> AbstractText<'a, Message> {
         let style = self.stylesheet.secondary_text();
-        AbstractText::new(text, style)
+        self.manual(text, style)
     }
     /// Error text. Implied to stand out.
-    pub fn error<'a>(&self, text: impl text::IntoFragment<'a>) -> AbstractText<'a> {
+    pub fn error<'a, Message>(
+        &self,
+        text: impl text::IntoFragment<'a>,
+    ) -> AbstractText<'a, Message> {
         let style = self.stylesheet.error_text();
-        AbstractText::new(text, style)
+        self.manual(text, style)
     }
     /// Secondary text that is the same size as primary text.
     /// TODO: remove or use this at some point
     #[allow(unused)]
-    pub fn same_size_secondary<'a>(&self, text: impl text::IntoFragment<'a>) -> AbstractText<'a> {
+    pub fn same_size_secondary<'a, Message>(
+        &self,
+        text: impl text::IntoFragment<'a>,
+    ) -> AbstractText<'a, Message> {
         let style = self.stylesheet.same_size_secondary_text();
-        AbstractText::new(text, style)
+        self.manual(text, style)
     }
     /// Title text. Implied to be larger than primary text.
-    pub fn title<'a>(&self, text: impl text::IntoFragment<'a>) -> AbstractText<'a> {
+    pub fn title<'a, Message>(
+        &self,
+        text: impl text::IntoFragment<'a>,
+    ) -> AbstractText<'a, Message> {
         let style = self.stylesheet.title_text();
-        AbstractText::new(text, style)
+        self.manual(text, style)
     }
     /// "Left Menu Bold" text. For use on the left side of the GUI.
-    pub fn left_menu_bold<'a>(&self, text: impl text::IntoFragment<'a>) -> AbstractText<'a> {
+    pub fn left_menu_bold<'a, Message>(
+        &self,
+        text: impl text::IntoFragment<'a>,
+    ) -> AbstractText<'a, Message> {
         let style = self.stylesheet.left_menu_bold_text();
-        AbstractText::new(text, style)
+        self.manual(text, style)
     }
     /// "Left Menu Sub" text. For use on the left side of the GUI.
-    pub fn left_menu_sub<'a>(&self, text: impl text::IntoFragment<'a>) -> AbstractText<'a> {
+    pub fn left_menu_sub<'a, Message>(
+        &self,
+        text: impl text::IntoFragment<'a>,
+    ) -> AbstractText<'a, Message> {
         let style = self.stylesheet.left_menu_sub_text();
-        AbstractText::new(text, style)
+        self.manual(text, style)
     }
 }

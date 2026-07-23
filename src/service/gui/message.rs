@@ -7,8 +7,8 @@ use crate::{
         audio::structs::AudioProgress,
         gui::{
             enums::{Action, EventMessage},
+            modal::ModalMessage,
             structs::{PlaylistInitId, TaskId},
-            widgets::modal::ModalMessage,
         },
         id::structs::Id,
         playlist::{
@@ -157,4 +157,10 @@ pub enum Message {
     HideModal,
     /// Message for providing log messages to the gui.
     Log(String),
+}
+
+impl From<ModalMessage> for Message {
+    fn from(value: ModalMessage) -> Self {
+        Message::ModalMessage(value)
+    }
 }

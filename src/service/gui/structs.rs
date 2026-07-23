@@ -6,9 +6,10 @@ use crate::{
     service::{
         audio::{enums::LoopPolicy, structs::AudioProgress},
         gui::{
+            App,
             enums::{DownloadState, EventMessage, Page, PlayingState},
             message::Message,
-            widgets::modal::Modal,
+            modal::Modal,
         },
         id::structs::Id,
         playlist::{
@@ -109,7 +110,7 @@ pub struct GeneralCache {
     pub all_albums: Vec<Album>,
 
     // modals
-    pub active_modal: Option<Modal>,
+    pub active_modal: Option<Modal<App, Message>>,
 
     // Playlist caching
     pub recent_playlists: VecDeque<PlaylistMetadata>,

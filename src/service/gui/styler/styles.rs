@@ -185,7 +185,14 @@ impl ProgressBarStyle {
     }
 }
 
-#[derive(Debug, Clone, Copy)]
+/// Provides basic information that applies to all rendered notifications.
+/// Notifications are containers that overlay the gui to provide information.
+#[derive(Debug, Clone)]
+pub struct NotificationStyle {
+    pub notification_width: f32,
+}
+
+#[derive(Debug, Clone)]
 pub struct Stylesheet {
     // Text
     pub main_text_color: Color,
@@ -297,6 +304,13 @@ impl Stylesheet {
             border: NO_BORDER,
         }
     }
+    /// Does no styling to its interior components.
+    pub fn blank_container(&self) -> ContainerStyle {
+        ContainerStyle {
+            bg_color: None,
+            border: NO_BORDER,
+        }
+    }
     pub fn menu_content(&self) -> ContainerStyle {
         ContainerStyle {
             bg_color: Some(self.secondary_content_bg),
@@ -383,15 +397,20 @@ impl Stylesheet {
             border: NO_BORDER,
         }
     }
+    pub fn default_notification(&self) -> NotificationStyle {
+        NotificationStyle {
+            notification_width: 400.0,
+        }
+    }
 }
 
 // Tack on app stylesheet data to any theme
 pub trait AppTheme {
-    fn stylesheet(&self) -> &'static Stylesheet;
+    fn stylesheet(&self) -> &Stylesheet;
 }
 
 impl AppTheme for Theme {
-    fn stylesheet(&self) -> &'static Stylesheet {
+    fn stylesheet(&self) -> &Stylesheet {
         match &self {
             Theme::Dark => &stylesheets::dark::DARK_STYLESHEET,
             _ => panic!("Unsupported theme used"),

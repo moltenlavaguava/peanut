@@ -3,78 +3,143 @@ use iced::{
     widget::{Container, container},
 };
 
-use crate::service::gui::styler::styles::{ContainerStyle, Stylesheet};
+use crate::service::gui::styler::{
+    AbstractWidget,
+    styles::{ContainerStyle, Stylesheet},
+};
 
-/// Provides helper methods for all button styling needs. Creates button widgets with an implicit theme.
-pub struct ContainerStyler {
-    stylesheet: &'static Stylesheet,
+/// Configuration for a [`Container`] widget that allows for the builder pattern. Requires a build method to convert to an actual container.
+pub struct AbstractContainer<'a, Message>
+where
+    Message: Clone + 'a,
+{
+    content: Element<'a, Message>,
+    style: ContainerStyle,
+    /// Optionally provide padding to be used in the build process.
+    padding: Option<Padding>,
+    map: Option<Box<dyn FnOnce(Container<'a, Message>) -> Container<'a, Message> + 'a>>,
 }
-impl ContainerStyler {
-    /// Creates a new `ContainerStyler`.
-    pub fn new(stylesheet: &'static Stylesheet) -> Self {
+impl<'a, Message> AbstractContainer<'a, Message>
+where
+    Message: Clone + 'a,
+{
+    pub fn new(content: impl Into<Element<'a, Message>>, style: ContainerStyle) -> Self {
+        Self {
+            content: content.into(),
+            style,
+            padding: None,
+            map: None,
+        }
+    }
+    pub fn padding(mut self, padding: impl Into<Padding>) -> Self {
+        self.padding = Some(padding.into());
+        self
+    }
+}
+impl<'a, Message> AbstractWidget<'a, Container<'a, Message>> for AbstractContainer<'a, Message>
+where
+    Message: Clone + 'a,
+{
+    type Message = Message;
+    fn build(self) -> Element<'a, Message> {
+        let mut c = container(self.content).style(self.style.style());
+        if let Some(p) = self.padding {
+            c = c.padding(p)
+        }
+        if let Some(map) = self.map {
+            map(c).into()
+        } else {
+            c.into()
+        }
+    }
+
+    fn map(
+        mut self,
+        map: impl FnOnce(Container<'a, Message>) -> Container<'a, Message> + 'a,
+    ) -> Self {
+        self.map = Some(Box::new(map));
+        self
+    }
+}
+impl<'a, Message> From<AbstractContainer<'a, Message>> for Element<'a, Message>
+where
+    Message: Clone + 'a,
+{
+    fn from(value: AbstractContainer<'a, Message>) -> Self {
+        value.build()
+    }
+}
+
+/// Provides helper methods for all container styling needs. Creates container widgets with an implicit theme.
+#[derive(Debug, Clone)]
+pub struct ContainerStyler<'s> {
+    stylesheet: &'s Stylesheet,
+}
+impl<'s> ContainerStyler<'s> {
+    /// Creates a new [`ContainerStyler`].
+    pub fn new(stylesheet: &'s Stylesheet) -> Self {
         Self { stylesheet }
     }
-    /// Helper function for creating `Container`s.
-    fn build<'a, Message>(
-        &self,
-        content: impl Into<Element<'a, Message>>,
-        style: ContainerStyle,
-    ) -> Container<'a, Message> {
-        container(content).style(style.style())
-    }
     /// Menu container. Implied to be less standout than main content.
-    pub fn menu<'a, Message>(
+    pub fn menu<'a, Message: Clone + 'a>(
         &self,
         content: impl Into<Element<'a, Message>>,
-    ) -> Container<'a, Message> {
+    ) -> AbstractContainer<'a, Message> {
         let style = self.stylesheet.menu_content();
-        self.build(content, style)
+        AbstractContainer::new(content, style)
     }
     /// Menu container. Implied to be more standout than menu content.
-    pub fn main<'a, Message>(
+    pub fn main<'a, Message: Clone + 'a>(
         &self,
         content: impl Into<Element<'a, Message>>,
-    ) -> Container<'a, Message> {
+    ) -> AbstractContainer<'a, Message> {
         let style = self.stylesheet.main_content();
-        self.build(content, style)
+        AbstractContainer::new(content, style)
     }
     /// Home menu widget container. Intended for main menu mini 'pages' of content.
-    pub fn home_menu_widget<'a, Message>(
+    pub fn home_menu_widget<'a, Message: Clone + 'a>(
         &self,
         content: impl Into<Element<'a, Message>>,
-    ) -> Container<'a, Message> {
+    ) -> AbstractContainer<'a, Message> {
         let style = self.stylesheet.home_widget_container();
-        self.build(content, style).padding(Padding::new(8.0))
+        AbstractContainer::new(content, style).padding(8.0)
     }
     /// Notification container. Intended to house notifications in the lower right corner of the GUI.
-    pub fn notification<'a, Message>(
+    pub fn notification<'a, Message: Clone + 'a>(
         &self,
         content: impl Into<Element<'a, Message>>,
-    ) -> Container<'a, Message> {
+    ) -> AbstractContainer<'a, Message> {
         self.home_menu_widget(content)
     }
     /// Default modal container.
-    pub fn default_modal<'a, Message>(
+    pub fn default_modal<'a, Message: Clone + 'a>(
         &self,
         content: impl Into<Element<'a, Message>>,
-    ) -> Container<'a, Message> {
+    ) -> AbstractContainer<'a, Message> {
         let style = self.stylesheet.default_modal();
-        self.build(content, style)
+        AbstractContainer::new(content, style)
     }
     /// Default modal background container. Provides the darker background for modals.
-    pub fn default_modal_background<'a, Message>(
+    pub fn default_modal_background<'a, Message: Clone + 'a>(
         &self,
         content: impl Into<Element<'a, Message>>,
-    ) -> Container<'a, Message> {
+    ) -> AbstractContainer<'a, Message> {
         let style = self.stylesheet.default_modal_background();
-        self.build(content, style)
+        AbstractContainer::new(content, style)
     }
     /// Overlay content.
-    pub fn overlay<'a, Message>(
+    pub fn overlay<'a, Message: Clone + 'a>(
+        &self,
+        content: impl Into<Element<'a, Message>>,
+    ) -> AbstractContainer<'a, Message> {
+        let style = self.stylesheet.overlay_content();
+        AbstractContainer::new(content, style)
+    }
+    /// Blank [`Container`]. Note that this method bypasses the [`AbstractContainer`].
+    pub fn blank<'a, Message>(
         &self,
         content: impl Into<Element<'a, Message>>,
     ) -> Container<'a, Message> {
-        let style = self.stylesheet.overlay_content();
-        self.build(content, style)
+        container(content)
     }
 }

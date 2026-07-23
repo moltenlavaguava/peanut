@@ -2,7 +2,7 @@
 
 use iced::Font;
 
-pub const ICON_FONT: Font = Font::with_name("peanuticons");
+pub const ICON_FONT: Font = Font::new("peanuticons");
 pub struct IconChar(pub &'static str);
 // allow character to be used as normal text
 impl<'a> iced::widget::text::IntoFragment<'a> for IconChar {
