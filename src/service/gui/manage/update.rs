@@ -742,6 +742,19 @@ pub fn update(app: &mut App, message: Message) -> Task<Message> {
             let _ = log;
             Task::none()
         }
+        Message::Test => {
+            log::info!("Test message!");
+            Task::none()
+        }
+        // TODO: fix tiny memory leak here with storing useless button
+        // mouse data
+        Message::ButtonMouseData(change) => {
+            // modify the data or generate new data
+            let mut data = app.button_anim_data.remove(&change.id).unwrap_or_default();
+            data.change(change.change);
+            app.button_anim_data.insert(change.id, data);
+            Task::none()
+        }
         Message::None => Task::none(),
     }
 }

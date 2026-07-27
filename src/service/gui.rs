@@ -1,7 +1,8 @@
 use iced::event::{self, Status};
-use iced::{Element, Subscription, Task, Theme};
+use iced::{Element, Subscription, Task, Theme, widget};
 use indexmap::IndexMap;
 use peanut_gui_utils::styler::Styler;
+use peanut_gui_utils::util::animating::ButtonMouseData;
 use std::collections::{HashMap, HashSet, VecDeque};
 use tokio::sync::{mpsc, oneshot};
 use url::Url;
@@ -43,6 +44,8 @@ pub struct App {
     playlist_render_data: IndexMap<Id, PlaylistRenderData>,
     playlist_init_data: IndexMap<PlaylistInitId, PlaylistInitData>,
     theme: Theme,
+    // Animation data
+    button_anim_data: HashMap<widget::Id, ButtonMouseData>,
 }
 
 #[derive(Clone)]
@@ -99,6 +102,7 @@ impl App {
                 playlist_render_data,
                 playlist_init_data,
                 theme,
+                button_anim_data: HashMap::new(),
             },
             Task::perform(
                 util::request_downloaded_tracks(playlist_sender_clone),
@@ -118,6 +122,7 @@ impl App {
 
     fn view(&self) -> Element<'_, Message> {
         let styler = Styler::new(&self.theme);
+
         match self.management.current_page {
             Page::Home => home(&self, &styler),
             Page::Player { playlist_id: _ } => player(&self, &styler),

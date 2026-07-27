@@ -3,30 +3,38 @@ use iced::{
     widget::{Button, button, text},
 };
 
-use crate::styler::{
-    AbstractWidget,
-    styles::{ButtonStyle, Stylesheet},
-    text::TextStyler,
+use crate::{
+    custom_widgets::full_button::{FullButton, full_button},
+    styler::{
+        AbstractWidget,
+        styles::{ButtonStyle, Stylesheet},
+        text::TextStyler,
+    },
+    util::traits::ButtonLike,
 };
 
 /// Configuration for [`Button`] widget that allows for the builder pattern. Requires a build method to convert to an actual button.
-pub struct AbstractButton<'a, Message>
+pub struct AbstractButton<'a, Message, Btn>
 where
     Message: Clone + 'a,
+    Btn: ButtonLike,
 {
     content: Element<'a, Message>,
-    map: Option<Box<dyn FnOnce(Button<'a, Message>) -> Button<'a, Message> + 'a>>,
-    style: ButtonStyle,
+    // multiple maps are allowed
+    map: Vec<Box<dyn FnOnce(Btn) -> Btn + 'a>>,
+    pub style: ButtonStyle,
 }
-impl<'a, Message> AbstractButton<'a, Message>
+impl<'a, Message, Btn> AbstractButton<'a, Message, Btn>
 where
     Message: Clone + 'a,
+    Btn: ButtonLike,
 {
+    /// Create a new [`AbstractButton`].
     pub fn new(content: impl Into<Element<'a, Message>>, style: ButtonStyle) -> Self {
         Self {
             content: content.into(),
             style,
-            map: None,
+            map: Vec::new(),
         }
     }
     /// Get the height of the button part of this widget. More specifically,
@@ -36,31 +44,86 @@ where
         let padding = self.style.padding;
         padding.y()
     }
+    /// Make this [`AbstractButton`] produce a [`FullButton`] instead of a
+    /// regular [`Button`] when using [`build()`](`AbstractWidget::build`).
+    /// Note: any mapping closure from [`map`](`AbstractWidget::map`) is cleared
+    /// due to the type change. To prevent this, convert this [`AbstractButton`]
+    /// into the full version before any mapping is done.
+    pub fn full(self) -> AbstractButton<'a, Message, FullButton<'a, Message>> {
+        AbstractButton::new(self.content, self.style)
+    }
+    /// Clear all maps on this [`AbstractButton`].
+    pub fn clear_maps(mut self) -> Self {
+        self.map = Vec::new();
+        self
+    }
 }
-impl<'a, Message> AbstractWidget<'a, Button<'a, Message>> for AbstractButton<'a, Message>
+// implementation for normal button
+impl<'a, Message> AbstractWidget<'a, Button<'a, Message>>
+    for AbstractButton<'a, Message, Button<'a, Message>>
 where
     Message: Clone + 'a,
 {
     type Message = Message;
 
     fn build(self) -> Element<'a, Message> {
-        let b = button(self.content).style(self.style.style());
-        if let Some(map) = self.map {
-            map(b).into()
-        } else {
-            b.into()
+        let mut b = button(self.content)
+            .style(self.style.style())
+            .padding(self.style.padding);
+        // apply maps
+        for map in self.map {
+            b = map(b)
         }
+        b.into()
     }
+    /// Add a map onto this [`AbstractButton`]. Maps are evaluated first-come-first-serve.
     fn map(mut self, map: impl FnOnce(Button<'a, Message>) -> Button<'a, Message> + 'a) -> Self {
-        self.map = Some(Box::new(map));
+        self.map.push(Box::new(map));
         self
     }
 }
-impl<'a, Message> From<AbstractButton<'a, Message>> for Element<'a, Message>
+impl<'a, Message> From<AbstractButton<'a, Message, Button<'a, Message>>> for Element<'a, Message>
 where
     Message: Clone + 'a,
 {
-    fn from(value: AbstractButton<'a, Message>) -> Self {
+    fn from(value: AbstractButton<'a, Message, Button<'a, Message>>) -> Self {
+        value.build()
+    }
+}
+
+// implementation for full button
+impl<'a, Message> AbstractWidget<'a, FullButton<'a, Message>>
+    for AbstractButton<'a, Message, FullButton<'a, Message>>
+where
+    Message: Clone + 'a,
+{
+    type Message = Message;
+
+    fn build(self) -> Element<'a, Self::Message> {
+        let mut b = full_button(self.content)
+            .style(self.style.style())
+            .padding(self.style.padding);
+        // apply maps
+        for map in self.map {
+            b = map(b)
+        }
+        b.into()
+    }
+
+    fn map(
+        mut self,
+        map: impl FnOnce(FullButton<'a, Message>) -> FullButton<'a, Message> + 'a,
+    ) -> Self {
+        self.map.push(Box::new(map));
+        self
+    }
+}
+impl<'a, Message> From<AbstractButton<'a, Message, FullButton<'a, Message>>>
+    for Element<'a, Message>
+where
+    Message: Clone + 'a,
+{
+    fn from(value: AbstractButton<'a, Message, FullButton<'a, Message>>) -> Self {
         value.build()
     }
 }
@@ -84,7 +147,7 @@ impl<'s> ButtonStyler<'s> {
     pub fn default<'a, Message: Clone + 'a>(
         &self,
         content: impl Into<Element<'a, Message>>,
-    ) -> AbstractButton<'a, Message> {
+    ) -> AbstractButton<'a, Message, Button<'a, Message>> {
         let style = self.stylesheet.default_button();
         AbstractButton::new(content, style)
     }
@@ -92,7 +155,7 @@ impl<'s> ButtonStyler<'s> {
     pub fn secondary<'a, Message: Clone + 'a>(
         &self,
         content: impl Into<Element<'a, Message>>,
-    ) -> AbstractButton<'a, Message> {
+    ) -> AbstractButton<'a, Message, Button<'a, Message>> {
         let style = self.stylesheet.secondary_button();
         AbstractButton::new(content, style)
     }
@@ -104,7 +167,7 @@ impl<'s> ButtonStyler<'s> {
     pub fn secondary_text<'a, Message: Clone + 'a>(
         &self,
         text: impl text::IntoFragment<'a>,
-    ) -> AbstractButton<'a, Message> {
+    ) -> AbstractButton<'a, Message, Button<'a, Message>> {
         let tw = self.text_styler.default(text).build();
         self.secondary(tw)
     }
@@ -116,7 +179,7 @@ impl<'s> ButtonStyler<'s> {
     pub fn default_text<'a, Message: Clone + 'a>(
         &self,
         text: impl text::IntoFragment<'a>,
-    ) -> AbstractButton<'a, Message> {
+    ) -> AbstractButton<'a, Message, Button<'a, Message>> {
         let tw = self.text_styler.default(text).build();
         self.default(tw)
     }
@@ -124,7 +187,7 @@ impl<'s> ButtonStyler<'s> {
     pub fn track<'a, Message: Clone + 'a>(
         &self,
         content: impl Into<Element<'a, Message>>,
-    ) -> AbstractButton<'a, Message> {
+    ) -> AbstractButton<'a, Message, Button<'a, Message>> {
         let style = self.stylesheet.track_button();
         AbstractButton::new(content, style)
     }
@@ -132,7 +195,7 @@ impl<'s> ButtonStyler<'s> {
     pub fn invisible<'a, Message: Clone + 'a>(
         &self,
         content: impl Into<Element<'a, Message>>,
-    ) -> AbstractButton<'a, Message> {
+    ) -> AbstractButton<'a, Message, Button<'a, Message>> {
         let style = self.stylesheet.invisible_button();
         AbstractButton::new(content, style)
     }
@@ -140,7 +203,7 @@ impl<'s> ButtonStyler<'s> {
     pub fn invisible_padded<'a, Message: Clone + 'a>(
         &self,
         content: impl Into<Element<'a, Message>>,
-    ) -> AbstractButton<'a, Message> {
+    ) -> AbstractButton<'a, Message, Button<'a, Message>> {
         let mut style = self.stylesheet.invisible_button();
         style.padding = Padding::new(8.0);
         AbstractButton::new(content, style)

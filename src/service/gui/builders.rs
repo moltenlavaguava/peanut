@@ -12,11 +12,13 @@ use crate::service::gui::widget_utils::notification::playing::playing_notificati
 use crate::service::gui::widget_utils::page::build_page;
 use crate::service::playlist::enums::Artist;
 use crate::service::playlist::structs::Track;
+use crate::unique_id;
 use iced::widget::{self, Column, Image, Row, column, hover, row, space};
 use iced::{Alignment, Element, Length, Padding};
 use peanut_gui_utils::custom_widgets::virtualized_scrollable::VirtualScrollableData;
 use peanut_gui_utils::icons;
 use peanut_gui_utils::styler::{AbstractWidget, Styler};
+use peanut_gui_utils::util::animating::animate_button;
 
 // page factory functions
 const HOME_WIDGET_SPACING: f32 = 10.0;
@@ -37,6 +39,21 @@ pub fn home<'a>(app: &'a App, styler: &Styler<'a>) -> Element<'a, Message> {
 
     let title_txt = text.title("Home");
 
+    // create animation
+    let id = unique_id!();
+    let test_button = animate_button(
+        |styler| {
+            styler
+                .button()
+                .default(styler.text().default("test?"))
+                .full()
+        },
+        |b| b.on_press(Message::None),
+        app.button_anim_data.get(&id).cloned().unwrap_or_default(),
+        id,
+        styler,
+    );
+
     let new_playlist = button
         .default_text("New")
         .map(|b| b.on_press(Message::NewPlaylist));
@@ -51,7 +68,7 @@ pub fn home<'a>(app: &'a App, styler: &Styler<'a>) -> Element<'a, Message> {
     // .on_submit(Message::PlaylistURLSubmit);
 
     let upper_menu_content = container
-        .menu(column![title_txt, rule.default(2, true)].spacing(4))
+        .menu(column![row![title_txt, test_button], rule.default(2, true)].spacing(4))
         .padding(
             Padding::new(4.0)
                 .horizontal(4.0 + HOME_WIDGET_SPACING)
@@ -161,6 +178,7 @@ pub fn home<'a>(app: &'a App, styler: &Styler<'a>) -> Element<'a, Message> {
         let scroll = {
             let count = app.general_cache.all_tracks.len();
 
+            // calculate size of each widget
             let text_height = text.default::<Message>("").height();
             let btn_height = button.track::<Message>("").height();
 
@@ -217,6 +235,7 @@ pub fn home<'a>(app: &'a App, styler: &Styler<'a>) -> Element<'a, Message> {
         let scroll = {
             let count = app.general_cache.all_albums.len();
 
+            // calculate size of each widget
             let text_height = text.default::<Message>("").height();
             let btn_height = button.track::<Message>("").height();
 

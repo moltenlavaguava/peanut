@@ -1,13 +1,24 @@
 /// Contains the functions that read from a stylesheet and create a Style. Does not contain any stylehseets.
 /// Also contains the stylesheet definition.
 use iced::{
-    Background, Border, Color, Font, Padding, Pixels, Theme, border::Radius, font::Weight, padding,
-    widget,
+    Background, Border, Color, Font, Padding, Pixels, Shadow, Theme, Vector, border::Radius, color,
+    font::Weight, padding, widget,
 };
 
-use crate::styler::stylesheets;
+use crate::{styler::stylesheets, util::animating::ButtonProgress};
 
-const NO_BORDER: Border = Border {
+/// Helper fn for creating styles.
+pub(crate) const fn radius(value: f32) -> Radius {
+    Radius {
+        top_left: value,
+        top_right: value,
+        bottom_left: value,
+        bottom_right: value,
+    }
+}
+
+/// No border at all. :D
+pub(crate) const NO_BORDER: Border = Border {
     color: Color::TRANSPARENT,
     radius: Radius {
         bottom_left: 0.0,
@@ -16,6 +27,43 @@ const NO_BORDER: Border = Border {
         top_right: 0.0,
     },
     width: 0.0,
+};
+
+pub(crate) const NO_SHADOW: Shadow = Shadow {
+    color: Color::TRANSPARENT,
+    offset: Vector::new(0.0, 0.0),
+    blur_radius: 0.0,
+};
+
+/// Border that only has a border radius. Nearly guarantees that
+/// it will always make the button a pill shape.
+/// TODO: remove this if needed
+#[allow(unused)]
+pub(crate) const FULL_ROUND_BORDER: Border = Border {
+    color: Color::TRANSPARENT,
+    radius: Radius {
+        bottom_left: 10000.0,
+        bottom_right: 10000.0,
+        top_left: 10000.0,
+        top_right: 10000.0,
+    },
+    width: 0.0,
+};
+
+pub(crate) const BUTTON_IDLE_SHADOW: Shadow = Shadow {
+    color: color!(0, 0, 0, 0.4),
+    blur_radius: 6.0,
+    offset: Vector::new(0.0, 2.0),
+};
+pub(crate) const BUTTON_HOVERED_SHADOW: Shadow = Shadow {
+    color: color!(0, 0, 0, 0.4),
+    blur_radius: 12.0,
+    offset: Vector::new(0.0, 4.0),
+};
+pub(crate) const BUTTON_PRESSED_SHADOW: Shadow = Shadow {
+    color: color!(0, 0, 0, 0.4),
+    blur_radius: 3.0,
+    offset: Vector::new(0.0, 1.0),
 };
 
 #[derive(Debug, Clone, Copy)]
@@ -32,32 +80,152 @@ impl TextStyle {
     }
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, Default)]
 pub struct ButtonStatusBackgrounds {
     pub active: Option<Background>,
     pub hovered: Option<Background>,
     pub pressed: Option<Background>,
     pub disabled: Option<Background>,
 }
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, Default)]
 pub struct ButtonStyle {
     pub status_bgs: ButtonStatusBackgrounds,
     pub padding: Padding,
+    pub border: Border,
+    pub idle_shadow: Option<Shadow>,
+    pub hovered_shadow: Option<Shadow>,
+    pub pressed_shadow: Option<Shadow>,
+    pub disabled_shadow: Option<Shadow>,
+    override_bg: Option<Background>,
+    override_shadow: Option<Shadow>,
 }
 impl ButtonStyle {
+    /// Create a new [`ButtonStyle`].
+    pub fn new(status_bgs: ButtonStatusBackgrounds) -> Self {
+        Self {
+            status_bgs,
+            ..Default::default()
+        }
+    }
+    /// Set the padding of this [`ButtonStyle`].
+    pub fn padding(mut self, padding: Padding) -> Self {
+        self.padding = padding;
+        self
+    }
+    /// Set the border of this [`ButtonStyle`].
+    pub fn border(mut self, border: Border) -> Self {
+        self.border = border;
+        self
+    }
+    /// Set the shadows of this [`ButtonStyle`].
+    pub fn shadows(
+        mut self,
+        idle: Option<Shadow>,
+        hovered: Option<Shadow>,
+        pressed: Option<Shadow>,
+        disabled: Option<Shadow>,
+    ) -> Self {
+        self.idle_shadow = idle;
+        self.hovered_shadow = hovered;
+        self.pressed_shadow = pressed;
+        self.disabled_shadow = disabled;
+        self
+    }
+    /// Force this [`ButtonStyle`] to render this [`Background`].
+    /// Note: this is unused if the button is disabled.
+    pub fn override_background(mut self, background: Background) -> Self {
+        self.override_bg = Some(background);
+        self
+    }
+    /// Force this [`ButtonStyle`] to render this [`Shadow`].
+    /// Note: this is unused if the button is disabled.
+    pub fn override_shadow(mut self, shadow: Shadow) -> Self {
+        self.override_shadow = Some(shadow);
+        self
+    }
+    /// Converts this [`ButtonStyle`] into a style accepted by iced.
     pub fn style(self) -> impl Fn(&Theme, widget::button::Status) -> widget::button::Style {
         move |_, s| {
             use widget::button::Status;
-            widget::button::Style {
-                background: match s {
-                    Status::Active => self.status_bgs.active,
-                    Status::Disabled => self.status_bgs.disabled,
-                    Status::Hovered => self.status_bgs.hovered,
-                    Status::Pressed => self.status_bgs.pressed,
-                },
-                ..widget::button::Style::default()
+
+            // gather data
+            let (mut background, mut maybe_shadow) = match s {
+                Status::Active => (self.status_bgs.active, self.idle_shadow),
+                Status::Disabled => (self.status_bgs.disabled, self.disabled_shadow),
+                Status::Hovered => (self.status_bgs.hovered, self.hovered_shadow),
+                Status::Pressed => (self.status_bgs.pressed, self.pressed_shadow),
+            };
+
+            // if there's an override and this isn't disabled, instead use that
+            if !matches!(s, Status::Disabled) {
+                if let Some(bg) = self.override_bg {
+                    background = Some(bg);
+                }
+                if let Some(sh) = self.override_shadow {
+                    maybe_shadow = Some(sh);
+                }
             }
+
+            let mut style = widget::button::Style {
+                background,
+                border: self.border,
+                ..widget::button::Style::default()
+            };
+            // replace shadow if needed
+            if let Some(shadow) = maybe_shadow {
+                style.shadow = shadow
+            };
+
+            style
         }
+    }
+    /// Adjusts this [`ButtonStyle`] to support being animated. Takes progress of being
+    /// hovered and pressed and interpolates colors and shadows how you would expect.
+    /// If animating / coloring is desired past what the button's normal colors are,
+    /// then use other methods or do so manually. Both progress values are expected
+    /// to be betweeen 0.0 and 1.0.
+    /// Note: 'disabled' values are unused here.
+    pub fn full_animatible(mut self, progress: ButtonProgress) -> Self {
+        // If there is both hover and press progresses, assume the button is in
+        // a "pressed" state.
+        let ButtonStatusBackgrounds {
+            active,
+            hovered,
+            pressed,
+            ..
+        } = self.status_bgs;
+        // map colors for interpolation
+        let active_bg = active.unwrap_or(Background::Color(Color::TRANSPARENT));
+        let hovered_bg = hovered.unwrap_or(Background::Color(Color::TRANSPARENT));
+        let pressed_bg = pressed.unwrap_or(Background::Color(Color::TRANSPARENT));
+
+        // same with shadows
+        let idle_shadow = self.idle_shadow.unwrap_or(NO_SHADOW);
+        let hovered_shadow = self.hovered_shadow.unwrap_or(NO_SHADOW);
+        let pressed_shadow = self.pressed_shadow.unwrap_or(NO_SHADOW);
+
+        // make the animating logic generic
+        fn animate<T: crate::util::traits::Interpolable>(
+            idle: T,
+            hovered: T,
+            pressed: T,
+            progress: &ButtonProgress,
+        ) -> T {
+            // interpolate to hovered
+            let temp_hovered = idle.interpolated(hovered, progress.hover_progress());
+
+            // interpolate to pressed
+            temp_hovered.interpolated(pressed, progress.press_progress())
+        }
+
+        // override the background and shadow
+        let new_bg = animate(active_bg, hovered_bg, pressed_bg, &progress);
+        let new_shadow = animate(idle_shadow, hovered_shadow, pressed_shadow, &progress);
+
+        self.override_bg = Some(new_bg);
+        self.override_shadow = Some(new_shadow);
+
+        self
     }
 }
 
@@ -209,6 +377,13 @@ pub struct Stylesheet {
     pub accent_color_bg: Background,
     pub interactable_bg: Background,
     pub overlay_bg: Background,
+    pub default_button_border: Border,
+
+    // Shadows
+    pub button_idle_shadow: Shadow,
+    pub button_pressed_shadow: Shadow,
+    pub button_hovered_shadow: Shadow,
+    pub button_disabled_shadow: Shadow,
 
     pub text_input_border_color: Color,
     pub home_menu_widget_border_color: Color,
@@ -270,33 +445,37 @@ impl Stylesheet {
         }
     }
     pub fn default_button(&self) -> ButtonStyle {
-        ButtonStyle {
-            status_bgs: self.default_button_status_bgs,
-            padding: padding::all(8),
-        }
+        ButtonStyle::new(self.default_button_status_bgs)
+            .padding(padding::all(8))
+            .border(self.default_button_border)
+            .shadows(
+                Some(self.button_idle_shadow),
+                Some(self.button_hovered_shadow),
+                Some(self.button_pressed_shadow),
+                Some(self.button_disabled_shadow),
+            )
     }
     pub fn secondary_button(&self) -> ButtonStyle {
-        ButtonStyle {
-            status_bgs: self.secondary_button_status_bgs,
-            padding: padding::all(8),
-        }
+        ButtonStyle::new(self.secondary_button_status_bgs)
+            .padding(padding::all(8))
+            .border(self.default_button_border)
+            .shadows(
+                Some(self.button_idle_shadow),
+                Some(self.button_hovered_shadow),
+                Some(self.button_pressed_shadow),
+                Some(self.button_disabled_shadow),
+            )
     }
     pub fn track_button(&self) -> ButtonStyle {
-        ButtonStyle {
-            status_bgs: self.tracklist_button_status_bgs,
-            padding: padding::all(8),
-        }
+        ButtonStyle::new(self.tracklist_button_status_bgs).padding(padding::all(8))
     }
     pub fn invisible_button(&self) -> ButtonStyle {
-        ButtonStyle {
-            status_bgs: ButtonStatusBackgrounds {
-                active: None,
-                hovered: None,
-                pressed: None,
-                disabled: None,
-            },
-            padding: Padding::ZERO,
-        }
+        ButtonStyle::new(ButtonStatusBackgrounds {
+            active: None,
+            hovered: None,
+            pressed: None,
+            disabled: None,
+        })
     }
     pub fn main_content(&self) -> ContainerStyle {
         ContainerStyle {

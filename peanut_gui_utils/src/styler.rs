@@ -58,6 +58,7 @@ where
 }
 
 /// Helper struct meant to ease the creation of widgets.
+#[derive(Clone)]
 pub struct Styler<'s> {
     stylesheet: &'s Stylesheet,
     // stylers

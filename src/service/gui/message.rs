@@ -1,6 +1,10 @@
 use std::collections::HashSet;
 
-use iced::{Event, Theme, widget::scrollable::Viewport};
+use iced::{
+    Event, Theme,
+    widget::{self, scrollable::Viewport},
+};
+use peanut_gui_utils::util::animating::{ButtonChangeID, ButtonMouseData};
 
 use crate::{
     service::{
@@ -155,12 +159,19 @@ pub enum Message {
     },
     ModalMessage(ModalMessage),
     HideModal,
+    Test,
     /// Message for providing log messages to the gui.
     Log(String),
+    ButtonMouseData(ButtonChangeID<widget::Id>),
 }
 
 impl From<ModalMessage> for Message {
     fn from(value: ModalMessage) -> Self {
         Message::ModalMessage(value)
+    }
+}
+impl From<ButtonChangeID<widget::Id>> for Message {
+    fn from(value: ButtonChangeID<widget::Id>) -> Self {
+        Message::ButtonMouseData(value)
     }
 }

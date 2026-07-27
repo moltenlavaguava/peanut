@@ -26,6 +26,8 @@ impl ModalMessage {
 }
 
 #[derive(Debug, Clone)]
+// TODO: remove this if needed
+#[allow(unused)]
 enum ModalFillAmount {
     Shrink,
     Fill,

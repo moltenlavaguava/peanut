@@ -11,3 +11,4 @@ iced = { git = "https://github.com/iced-rs/iced", branch = "master", features = 
     "advanced",
 ] }
 num-traits = "0.2"
+log = "0.4"

@@ -1,7 +1,7 @@
 use crate::service::gui::enums::{Action, PlayingState};
 use crate::service::gui::message::Message;
 use crate::service::{gui::structs::PlaylistRenderData, id::structs::Id};
-use iced::widget::{container, row};
+use iced::widget::{Button, container, row};
 use iced::{Alignment, Length};
 use indexmap::IndexMap;
 use peanut_gui_utils::icons::{self, IconChar};
@@ -28,7 +28,10 @@ pub fn playing_notification<'a>(
     };
     let progress = playlist_render_data.playing_track_progress.progress() * 100.0;
 
-    fn build_button<'a>(icon: IconChar, styler: &Styler<'a>) -> AbstractButton<'a, Message> {
+    fn build_button<'a>(
+        icon: IconChar,
+        styler: &Styler<'a>,
+    ) -> AbstractButton<'a, Message, Button<'a, Message>> {
         let bs = styler.button();
         let ts = styler.text();
         bs.invisible(ts.default(icon).icon().map(|t| t.size(20.0)))
