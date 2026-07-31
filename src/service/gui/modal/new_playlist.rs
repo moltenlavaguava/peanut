@@ -5,13 +5,19 @@ use iced::{
     task::Handle,
     widget::{column, container, row, space},
 };
-use peanut_gui_utils::styler::{AbstractWidget, Styler};
+use peanut_gui_utils::{
+    styler::{AbstractWidget, Styler},
+    util::animating::{AnimationContext, animate_button},
+};
 use url::Url;
 
-use crate::service::gui::{
-    App,
-    message::Message,
-    modal::{AbstractModalMessage, Modalable},
+use crate::{
+    service::gui::{
+        App,
+        message::Message,
+        modal::{AbstractModalMessage, Modalable},
+    },
+    unique_id,
 };
 
 #[derive(Debug, Clone)]
@@ -39,10 +45,10 @@ impl Modalable<App, Message> for NewPlaylistModal {
         &'a self,
         _app: &'a App,
         styler: &Styler,
+        context: &AnimationContext<'a, iced::widget::Id>,
     ) -> Element<'a, AbstractModalMessage<Self::Msg, Message>> {
         // stylers
         let ts = styler.text();
-        let bs = styler.button();
         let tis = styler.text_input();
 
         // build new playlist modal
@@ -55,7 +61,7 @@ impl Modalable<App, Message> for NewPlaylistModal {
                     .on_submit(LocalMessage::CheckSubmitURL)
             })
             .build()
-            .map(AbstractModalMessage::Local);
+            .map(|m| AbstractModalMessage::Local(m));
 
         let mut playlist_data = column![playlist_url_box];
         if let Some(et) = &self.url_error {
@@ -64,16 +70,26 @@ impl Modalable<App, Message> for NewPlaylistModal {
             playlist_data = playlist_data.push(ts.error(""))
         }
 
-        let playlist_submit = bs
-            .default_text("Submit")
-            .map(|b| b.on_press(LocalMessage::CheckSubmitURL))
-            .build()
-            .map(AbstractModalMessage::Local);
-        let cancel = bs
-            .secondary_text("Cancel")
-            .map(|b| b.on_press(Message::HideModal))
-            .build()
-            .map(AbstractModalMessage::Global);
+        let playlist_submit = animate_button(
+            |s| {
+                s.button()
+                    .default_text("Submit")
+                    .full()
+                    .map(|b| b.on_press(AbstractModalMessage::Local(LocalMessage::CheckSubmitURL)))
+            },
+            context.button(unique_id!()),
+        );
+
+        let cancel = animate_button(
+            |s| {
+                s.button()
+                    .secondary_text("Cancel")
+                    .full()
+                    .map(|b| b.on_press(AbstractModalMessage::Global(Message::HideModal)))
+            },
+            context.button(unique_id!()),
+        );
+
         let buttons_row = row![space().width(Length::Fill), cancel, playlist_submit].spacing(10);
         container(column![title, playlist_data, buttons_row].spacing(10.0))
             .width(Length::Fixed(400.0))

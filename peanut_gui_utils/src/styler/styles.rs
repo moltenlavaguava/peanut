@@ -585,13 +585,13 @@ impl Stylesheet {
 
 // Tack on app stylesheet data to any theme
 pub trait AppTheme {
-    fn stylesheet(&self) -> &Stylesheet;
+    fn stylesheet(&self) -> Stylesheet;
 }
 
 impl AppTheme for Theme {
-    fn stylesheet(&self) -> &Stylesheet {
+    fn stylesheet(&self) -> Stylesheet {
         match &self {
-            Theme::Dark => &stylesheets::dark::DARK_STYLESHEET,
+            Theme::Dark => stylesheets::dark::DARK_STYLESHEET,
             _ => panic!("Unsupported theme used"),
         }
     }

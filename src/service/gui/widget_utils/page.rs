@@ -2,7 +2,10 @@ use iced::{
     Alignment, Element, Length,
     widget::{Stack, column, container},
 };
-use peanut_gui_utils::styler::{AbstractNotification, Styler};
+use peanut_gui_utils::{
+    styler::{AbstractNotification, Styler},
+    util::animating::AnimationContext,
+};
 
 use crate::service::gui::{
     App, message::Message, modal::Modal, widget_utils::notification::NotificationRenderData,
@@ -14,7 +17,8 @@ pub fn build_page<'a>(
     notification_render_data: NotificationRenderData,
     modal: Option<&'a Modal<App, Message>>,
     app: &'a App,
-    styler: &Styler<'a>,
+    styler: &Styler,
+    context: &AnimationContext<'a, iced::widget::Id>,
 ) -> Element<'a, Message> {
     let mut stack = Stack::new().push(content);
     if let Some(notifications) = notifications {
@@ -31,7 +35,7 @@ pub fn build_page<'a>(
     }
     if let Some(modal) = modal {
         // add the modal on top of everything else
-        let content = modal.view(app, styler);
+        let content = modal.view(app, styler, context);
         stack = stack.push(content);
     }
     stack.into()

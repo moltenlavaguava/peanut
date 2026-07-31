@@ -1,10 +1,13 @@
-use std::{any::Any, fmt::Debug, sync::Arc};
+use std::{any::Any, fmt::Debug, hash::Hash, sync::Arc};
 
 use iced::{
     Element, Length, Padding, Task,
     widget::{column, container, opaque, space},
 };
-use peanut_gui_utils::styler::{AbstractWidget, Styler};
+use peanut_gui_utils::{
+    styler::{AbstractWidget, Styler},
+    util::animating::{AnimationContext, ButtonChangeID},
+};
 
 pub mod edit_playlist;
 pub mod new_playlist;
@@ -13,6 +16,16 @@ pub mod new_playlist;
 enum AbstractModalMessage<Local, Global> {
     Local(Local),
     Global(Global),
+}
+
+impl<I, Local, Global> From<ButtonChangeID<I>> for AbstractModalMessage<Local, Global>
+where
+    I: Eq + Hash,
+    Global: From<ButtonChangeID<I>>,
+{
+    fn from(value: ButtonChangeID<I>) -> Self {
+        AbstractModalMessage::Global(Global::from(value))
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -40,13 +53,18 @@ pub trait ModalWrapper<App, Message>
 where
     Message: Clone,
 {
-    fn view<'a>(&'a self, app: &'a App, styler: &Styler) -> Element<'a, Message>;
+    fn view<'a>(
+        &'a self,
+        app: &'a App,
+        styler: &Styler,
+        context: &AnimationContext<'a, iced::widget::Id>,
+    ) -> Element<'a, Message>;
     fn update(&mut self, app: &mut App, message: Arc<dyn Any + Send + Sync>) -> Task<Message>;
 }
 
 trait Modalable<App, Message>
 where
-    Message: Clone,
+    Message: Clone + From<ModalMessage> + Send + Sync + 'static,
 {
     type Msg: Send + Sync + 'static;
 
@@ -54,6 +72,7 @@ where
         &'a self,
         app: &'a App,
         styler: &Styler,
+        context: &AnimationContext<'a, iced::widget::Id>,
     ) -> Element<'a, AbstractModalMessage<Self::Msg, Message>>;
     fn update(
         &mut self,
@@ -64,6 +83,12 @@ where
     fn fill_height(&self) -> ModalFillAmount {
         ModalFillAmount::Shrink
     }
+    fn local(&self, msg: Self::Msg) -> AbstractModalMessage<Self::Msg, Message> {
+        AbstractModalMessage::Local(msg)
+    }
+    fn global(&self, msg: Message) -> AbstractModalMessage<Self::Msg, Message> {
+        AbstractModalMessage::Global(msg)
+    }
 }
 
 impl<App, Message, T> ModalWrapper<App, Message> for T
@@ -72,14 +97,21 @@ where
     T::Msg: Clone + Send + Sync + 'static,
     Message: Clone + From<ModalMessage> + Send + Sync + 'static,
 {
-    fn view<'a>(&'a self, app: &'a App, styler: &Styler) -> Element<'a, Message> {
+    fn view<'a>(
+        &'a self,
+        app: &'a App,
+        styler: &Styler,
+        context: &AnimationContext<'a, iced::widget::Id>,
+    ) -> Element<'a, Message> {
         // stylers
         let cs = styler.container();
 
-        let content = self.view(app, styler).map(|modal_msg| match modal_msg {
-            AbstractModalMessage::Local(l) => Message::from(ModalMessage::new(l)),
-            AbstractModalMessage::Global(g) => g,
-        });
+        let content = self
+            .view(app, styler, context)
+            .map(|modal_msg| match modal_msg {
+                AbstractModalMessage::Local(l) => Message::from(ModalMessage::new(l)),
+                AbstractModalMessage::Global(g) => g,
+            });
         let modal = container(opaque(cs.default_modal(content)));
 
         // center modal in middle of the screen
@@ -138,8 +170,13 @@ where
             inner: Box::new(modal),
         }
     }
-    pub fn view<'a>(&'a self, app: &'a App, styler: &Styler) -> Element<'a, Message> {
-        self.inner.view(app, styler)
+    pub fn view<'a>(
+        &'a self,
+        app: &'a App,
+        styler: &Styler,
+        context: &AnimationContext<'a, iced::widget::Id>,
+    ) -> Element<'a, Message> {
+        self.inner.view(app, styler, context)
     }
     pub fn update(&mut self, app: &mut App, message: Arc<dyn Any + Send + Sync>) -> Task<Message> {
         self.inner.update(app, message)

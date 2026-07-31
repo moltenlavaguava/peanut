@@ -651,10 +651,6 @@ pub fn update(app: &mut App, message: Message) -> Task<Message> {
             }
             Task::none()
         }
-        Message::ThemeUpdated { theme } => {
-            app.theme = theme;
-            Task::none()
-        }
         Message::HomeAlbumsScrolled {
             scrollable_viewport,
         } => {

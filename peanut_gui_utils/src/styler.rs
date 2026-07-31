@@ -27,6 +27,7 @@ pub use {
     rule::{AbstractRule, RuleStyler},
     scrollable::{AbstractScrollable, ScrollableStyler},
     slider::{AbstractSlider, SliderStyler},
+    styles::AppTheme,
     text::{AbstractText, TextStyler},
     text_input::{AbstractTextInput, TextInputStyler},
     track_overlay::{AbstractTrackOverlay, TrackOverlayStyler},
@@ -44,118 +45,89 @@ where
     fn map(self, map: impl FnOnce(T) -> T + 'a) -> Self;
 }
 
-pub trait Stylable<T>
+/// Helper struct meant to ease the creation of widgets.
+/// Stores a single copy of a stylesheet.
+#[derive(Clone)]
+pub struct Styler<T = iced::Theme>
 where
     T: styles::AppTheme,
 {
-    fn theme(&self) -> &T;
-    fn styler<'s>(&'s self) -> Styler<'s>
-    where
-        T: 's,
-    {
-        Styler::new(self.theme())
-    }
-}
-
-/// Helper struct meant to ease the creation of widgets.
-#[derive(Clone)]
-pub struct Styler<'s> {
-    stylesheet: &'s Stylesheet,
+    theme: T,
+    stylesheet: Stylesheet,
     // stylers
-    button: ButtonStyler<'s>,
-    container: ContainerStyler<'s>,
-    notification: NotificationStyler<'s>,
-    progress_bar: ProgressBarStyler<'s>,
-    rule: RuleStyler<'s>,
-    scrollable: ScrollableStyler<'s>,
-    slider: SliderStyler<'s>,
-    text_input: TextInputStyler<'s>,
-    text: TextStyler<'s>,
-    track_overlay: TrackOverlayStyler<'s>,
+    // button: ButtonStyler<'s>,
+    // container: ContainerStyler<'s>,
+    // notification: NotificationStyler<'s>,
+    // progress_bar: ProgressBarStyler<'s>,
+    // rule: RuleStyler<'s>,
+    // scrollable: ScrollableStyler<'s>,
+    // slider: SliderStyler<'s>,
+    // text_input: TextInputStyler<'s>,
+    // text: TextStyler<'s>,
+    // track_overlay: TrackOverlayStyler<'s>,
 }
-impl<'s> Styler<'s> {
+impl<T> Styler<T>
+where
+    T: AppTheme,
+{
     /// Creates a new [`Styler`].
-    pub fn new<T>(theme: &'s T) -> Self
+    pub fn new(theme: T) -> Self
     where
         T: styles::AppTheme,
     {
-        Self::from_stylesheet(theme.stylesheet())
-    }
-    /// Create a new [`Styler`] from a stylesheet.
-    pub fn from_stylesheet(stylesheet: &'s Stylesheet) -> Self {
-        let text = TextStyler::new(stylesheet);
-        let track_overlay = TrackOverlayStyler::new(stylesheet);
-        let text_input = TextInputStyler::new(stylesheet);
-        let slider = SliderStyler::new(stylesheet);
-        let scrollable = ScrollableStyler::new(stylesheet);
-        let rule = RuleStyler::new(stylesheet);
-        let progress_bar = ProgressBarStyler::new(stylesheet);
-        let button = ButtonStyler::new(stylesheet, text.clone());
-        let container = ContainerStyler::new(stylesheet);
-        let notification = NotificationStyler::new(
-            stylesheet,
-            container.clone(),
-            text.clone(),
-            progress_bar.clone(),
-        );
-
-        Self {
-            stylesheet,
-            button,
-            container,
-            notification,
-            progress_bar,
-            rule,
-            scrollable,
-            slider,
-            text_input,
-            text,
-            track_overlay,
-        }
+        let stylesheet = theme.stylesheet();
+        Self { theme, stylesheet }
     }
     /// Access the in-use [`Stylesheet`].
-    pub fn stylesheet(&self) -> &'s Stylesheet {
+    pub fn stylesheet(&self) -> &Stylesheet {
         &self.stylesheet
     }
-
-    /// Access the [`ButtonStyler`].
-    pub fn button(&self) -> &ButtonStyler<'s> {
-        &self.button
+    /// Access the in-use theme.
+    pub fn theme(&self) -> &T {
+        &self.theme
     }
-    /// Access the [`ContainerStyler`].
-    pub fn container(&self) -> &ContainerStyler<'s> {
-        &self.container
+    /// Create a new [`ButtonStyler`].
+    pub fn button(&self) -> ButtonStyler<'_> {
+        let text = self.text();
+        ButtonStyler::new(self.stylesheet(), text)
     }
-    /// Access the [`NotificationStyler`].
-    pub fn notification(&self) -> &NotificationStyler<'s> {
-        &self.notification
+    /// Create a new [`ContainerStyler`].
+    pub fn container(&self) -> ContainerStyler<'_> {
+        ContainerStyler::new(self.stylesheet())
     }
-    /// Access the [`ProgressBarStyler`].
-    pub fn progress_bar(&self) -> &ProgressBarStyler<'s> {
-        &self.progress_bar
+    /// Create a new [`NotificationStyler`].
+    pub fn notification(&self) -> NotificationStyler<'_> {
+        let container = self.container();
+        let text = self.text();
+        let progress_bar = self.progress_bar();
+        NotificationStyler::new(self.stylesheet(), container, text, progress_bar)
     }
-    /// Access the [`RuleStyler`].
-    pub fn rule(&self) -> &RuleStyler<'s> {
-        &self.rule
+    /// Create a new [`ProgressBarStyler`].
+    pub fn progress_bar(&self) -> ProgressBarStyler<'_> {
+        ProgressBarStyler::new(self.stylesheet())
     }
-    /// Access the [`ScrollableStyler`].
-    pub fn scrollable(&self) -> &ScrollableStyler<'s> {
-        &self.scrollable
+    /// Create a new [`RuleStyler`].
+    pub fn rule(&self) -> RuleStyler<'_> {
+        RuleStyler::new(self.stylesheet())
     }
-    /// Access the [`SliderStyler`].
-    pub fn slider(&self) -> &SliderStyler<'s> {
-        &self.slider
+    /// Create a new [`ScrollableStyler`].
+    pub fn scrollable(&self) -> ScrollableStyler<'_> {
+        ScrollableStyler::new(&self.stylesheet())
     }
-    /// Access the [`TextInputStyler`].
-    pub fn text_input(&self) -> &TextInputStyler<'s> {
-        &self.text_input
+    /// Create a new [`SliderStyler`].
+    pub fn slider(&self) -> SliderStyler<'_> {
+        SliderStyler::new(self.stylesheet())
     }
-    /// Access the [`TextStyler`].
-    pub fn text(&self) -> &TextStyler<'s> {
-        &self.text
+    /// Create a new [`TextInputStyler`].
+    pub fn text_input(&self) -> TextInputStyler<'_> {
+        TextInputStyler::new(self.stylesheet())
     }
-    /// Access the [`TrackOverlayStyler`].
-    pub fn track_overlay(&self) -> &TrackOverlayStyler<'s> {
-        &self.track_overlay
+    /// Create a new [`TextStyler`].
+    pub fn text(&self) -> TextStyler<'_> {
+        TextStyler::new(self.stylesheet())
+    }
+    /// Create a new [`TrackOverlayStyler`].
+    pub fn track_overlay(&self) -> TrackOverlayStyler<'_> {
+        TrackOverlayStyler::new(self.stylesheet())
     }
 }

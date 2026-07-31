@@ -1,4 +1,8 @@
-use std::time::{Duration, Instant};
+use std::{
+    collections::HashMap,
+    hash::Hash,
+    time::{Duration, Instant},
+};
 
 use iced::{Animation, Element, animation::Easing, widget::transition::Transition};
 
@@ -63,8 +67,8 @@ where
 pub fn animate_with_styler<'a, P, E, Message>(
     init: impl Fn() -> P + 'a,
     current_state: P::Value,
-    styler: &Styler<'a>,
-    view: impl Fn(&P, Instant, &Styler<'a>) -> E + 'a,
+    styler: &Styler,
+    view: impl Fn(&P, Instant, &Styler) -> E + 'a,
 ) -> Transition<'a, Message, iced::Theme, iced::Renderer, P>
 where
     P: iced::widget::transition::Program,
@@ -124,12 +128,14 @@ impl<T> ButtonChangeID<T> {
 
 /// Helper function to fully create an animated button from
 /// an abstract button and its related data.
-pub fn animate_button<'a, Message, T>(
+///
+/// Note that any maps made on the button before it is converted
+/// into a [`FullButton`] are discarded. This is not unique to this
+/// function, but this function does require [`AbstractButton`]s that
+/// are built into [`FullButton`]s.
+pub fn animate_button<'a, 'b, Message, T: Eq + Hash>(
     make_button: impl Fn(&Styler) -> AbstractButton<'a, Message, FullButton<'a, Message>> + Clone + 'a,
-    map_button: impl Fn(FullButton<'a, Message>) -> FullButton<'a, Message> + Clone + 'a,
-    data: ButtonMouseData,
-    id: T,
-    styler: &Styler<'a>,
+    context: ButtonContext<'a, T>,
 ) -> Transition<'a, Message, iced::Theme, iced::Renderer, Animation<bool>>
 where
     // Message needs to be able to be created from
@@ -137,6 +143,10 @@ where
     Message: Clone + 'a + From<ButtonChangeID<T>>,
     T: Clone + 'a,
 {
+    // unwrap data
+    let data = context.data().clone();
+    let styler = context.styler();
+    let id = context.id().clone();
     // for 2 animations 2 transitions are needed
     // layer 1: hover
     animate_with_styler(
@@ -146,13 +156,12 @@ where
                 .easing(Easing::EaseOutCubic)
         },
         data.hover,
-        styler,
+        &styler,
         move |anim, now, styler| {
             // interpolate progress for hover
             let hover_progress = anim.interpolate(0.0, 1.0, now);
             // copy things
             let make_button = make_button.clone();
-            let map_button = map_button.clone();
             let id = id.clone();
             // layer 2: press
             animate_with_styler(
@@ -171,26 +180,24 @@ where
                     // copy.. again
                     let id = id.clone();
                     // map button
-                    let mut b = make_button(styler)
-                        .map(move |b| {
-                            b.on_press_down(Message::from(ButtonChangeID::new(
-                                id.clone(),
-                                ButtonMouseChange::Press(true),
-                            )))
-                            .on_release(Message::from(ButtonChangeID::new(
-                                id.clone(),
-                                ButtonMouseChange::Press(false),
-                            )))
-                            .on_hover(Message::from(ButtonChangeID::new(
-                                id.clone(),
-                                ButtonMouseChange::Hover(true),
-                            )))
-                            .on_unhover(Message::from(
-                                ButtonChangeID::new(id, ButtonMouseChange::Hover(false)),
-                            ))
-                        })
-                        // apply (provided) map
-                        .map(map_button.clone());
+                    let mut b = make_button(styler).map(move |b| {
+                        b.on_press_down(Message::from(ButtonChangeID::new(
+                            id.clone(),
+                            ButtonMouseChange::Press(true),
+                        )))
+                        .on_release(Message::from(ButtonChangeID::new(
+                            id.clone(),
+                            ButtonMouseChange::Press(false),
+                        )))
+                        .on_hover(Message::from(ButtonChangeID::new(
+                            id.clone(),
+                            ButtonMouseChange::Hover(true),
+                        )))
+                        .on_unhover(Message::from(ButtonChangeID::new(
+                            id,
+                            ButtonMouseChange::Hover(false),
+                        )))
+                    });
                     // make it able to be animated
                     b.style = b.style.full_animatible(progress);
                     b
@@ -198,4 +205,62 @@ where
             )
         },
     )
+}
+
+/// App-wide animating context. Contains the styler for creating widget
+/// closures and button animation data.
+pub struct AnimationContext<'a, I: Eq + Hash> {
+    pub styler: &'a Styler,
+    pub button_data: &'a HashMap<I, ButtonMouseData>,
+}
+impl<'a, I: Eq + Hash> AnimationContext<'a, I> {
+    /// Create a new [`AnimationContext`].
+    pub fn new(styler: &'a Styler, button_data: &'a HashMap<I, ButtonMouseData>) -> Self {
+        Self {
+            styler,
+            button_data,
+        }
+    }
+    /// Create a new [`ButtonContext`] with a reference to the styler,
+    /// the button's unique id, and its button data.
+    pub fn button(&self, id: I) -> ButtonContext<'a, I> {
+        // get the button's data or produce a default
+        let data = self.button_data.get(&id).cloned().unwrap_or_default();
+        ButtonContext::new(&self.styler, id, data)
+    }
+}
+
+/// Animating context specific to a single button. Contains styling data
+/// and an id for a specific button.
+pub struct ButtonContext<'a, I: Eq + Hash> {
+    styler: &'a Styler,
+    id: I,
+    data: ButtonMouseData,
+}
+impl<'a, I: Eq + Hash> ButtonContext<'a, I> {
+    pub fn new(styler: &'a Styler, id: I, data: ButtonMouseData) -> Self {
+        Self { styler, id, data }
+    }
+    pub fn id(&self) -> &I {
+        &self.id
+    }
+    pub fn styler(&self) -> &'a Styler {
+        &self.styler
+    }
+    pub fn data(&self) -> &ButtonMouseData {
+        &self.data
+    }
+}
+
+/// Trait for any app-like struct. Requires methods to access
+/// animation data to provide [`AnimationContext`].
+pub trait Animatible<'a, I: Eq + Hash> {
+    /// Get a reference to the [`HashMap`] of [`ButtonMouseData`] in this app.
+    fn button_data(&self) -> &HashMap<I, ButtonMouseData>;
+    /// Get a mutable reference to the [`HashMap`] of [`ButtonMouseData`] in this app.
+    fn button_data_mut(&mut self) -> &mut HashMap<I, ButtonMouseData>;
+    /// Create the [`AnimationContext`] for this app.
+    fn animation_context(&'a self, styler: &'a Styler) -> AnimationContext<'a, I> {
+        AnimationContext::new(styler, self.button_data())
+    }
 }

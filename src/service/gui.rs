@@ -2,7 +2,7 @@ use iced::event::{self, Status};
 use iced::{Element, Subscription, Task, Theme, widget};
 use indexmap::IndexMap;
 use peanut_gui_utils::styler::Styler;
-use peanut_gui_utils::util::animating::ButtonMouseData;
+use peanut_gui_utils::util::animating::{Animatible, ButtonMouseData};
 use std::collections::{HashMap, HashSet, VecDeque};
 use tokio::sync::{mpsc, oneshot};
 use url::Url;
@@ -43,7 +43,9 @@ pub struct App {
     general_cache: GeneralCache,
     playlist_render_data: IndexMap<Id, PlaylistRenderData>,
     playlist_init_data: IndexMap<PlaylistInitId, PlaylistInitData>,
-    theme: Theme,
+
+    styler: Styler,
+
     // Animation data
     button_anim_data: HashMap<widget::Id, ButtonMouseData>,
 }
@@ -89,7 +91,10 @@ impl App {
         let settings = GuiSettings { volume: 1.0 };
         let playlist_render_data = IndexMap::new();
         let playlist_init_data = IndexMap::new();
+
         let theme = Theme::Dark;
+        let styler = Styler::new(theme);
+
         (
             Self {
                 communication,
@@ -101,7 +106,7 @@ impl App {
                 settings,
                 playlist_render_data,
                 playlist_init_data,
-                theme,
+                styler,
                 button_anim_data: HashMap::new(),
             },
             Task::perform(
@@ -121,11 +126,11 @@ impl App {
     }
 
     fn view(&self) -> Element<'_, Message> {
-        let styler = Styler::new(&self.theme);
+        let context = self.animation_context(&self.styler);
 
         match self.management.current_page {
-            Page::Home => home(&self, &styler),
-            Page::Player { playlist_id: _ } => player(&self, &styler),
+            Page::Home => home(&self, &self.styler, &context),
+            Page::Player { playlist_id: _ } => player(&self, &self.styler, &context),
         }
     }
     fn subscription(&self) -> Subscription<Message> {
@@ -149,7 +154,17 @@ impl App {
         Subscription::batch(vec![bus, tasks, event])
     }
     fn theme(&self) -> Theme {
-        self.theme.clone()
+        self.styler.theme().clone()
+    }
+}
+
+impl<'a> Animatible<'a, widget::Id> for App {
+    fn button_data(&self) -> &HashMap<widget::Id, ButtonMouseData> {
+        &self.button_anim_data
+    }
+
+    fn button_data_mut(&mut self) -> &mut HashMap<widget::Id, ButtonMouseData> {
+        &mut self.button_anim_data
     }
 }
 

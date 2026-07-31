@@ -9,7 +9,7 @@ use peanut_gui_utils::styler::{AbstractButton, AbstractNotification, AbstractWid
 
 pub fn playing_notification<'a>(
     playlist_render_data: &'a PlaylistRenderData,
-    styler: &Styler<'a>,
+    styler: &Styler,
 ) -> AbstractNotification<'a, Message> {
     let current_track_text = match &playlist_render_data.current_track {
         Some(t) => &t.title,
@@ -30,7 +30,7 @@ pub fn playing_notification<'a>(
 
     fn build_button<'a>(
         icon: IconChar,
-        styler: &Styler<'a>,
+        styler: &Styler,
     ) -> AbstractButton<'a, Message, Button<'a, Message>> {
         let bs = styler.button();
         let ts = styler.text();
@@ -101,7 +101,7 @@ pub fn playing_notification<'a>(
 
 pub fn playing_notification_list<'a>(
     playlist_render_data: &'a IndexMap<Id, PlaylistRenderData>,
-    styler: &Styler<'a>,
+    styler: &Styler,
 ) -> Vec<AbstractNotification<'a, Message>> {
     playlist_render_data
         .iter()

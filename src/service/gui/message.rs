@@ -1,10 +1,10 @@
 use std::collections::HashSet;
 
 use iced::{
-    Event, Theme,
+    Event,
     widget::{self, scrollable::Viewport},
 };
-use peanut_gui_utils::util::animating::{ButtonChangeID, ButtonMouseData};
+use peanut_gui_utils::util::animating::ButtonChangeID;
 
 use crate::{
     service::{
@@ -139,9 +139,6 @@ pub enum Message {
     },
     HomePlaylistsScrolled {
         scrollable_viewport: Viewport,
-    },
-    ThemeUpdated {
-        theme: Theme,
     },
     SetGlobalVolumeResult,
     // An action was performed. Usually occurs when the user triggers something.

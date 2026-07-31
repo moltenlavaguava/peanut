@@ -18,7 +18,7 @@ use iced::{Alignment, Element, Length, Padding};
 use peanut_gui_utils::custom_widgets::virtualized_scrollable::VirtualScrollableData;
 use peanut_gui_utils::icons;
 use peanut_gui_utils::styler::{AbstractWidget, Styler};
-use peanut_gui_utils::util::animating::animate_button;
+use peanut_gui_utils::util::animating::{AnimationContext, animate_button};
 
 // page factory functions
 const HOME_WIDGET_SPACING: f32 = 10.0;
@@ -28,7 +28,11 @@ const NOTIFICATION_RENDER_DATA: NotificationRenderData = NotificationRenderData 
     spacing: 4.0,
 };
 
-pub fn home<'a>(app: &'a App, styler: &Styler<'a>) -> Element<'a, Message> {
+pub fn home<'a>(
+    app: &'a App,
+    styler: &'a Styler,
+    context: &AnimationContext<'a, widget::Id>,
+) -> Element<'a, Message> {
     // stylers
     let text = styler.text();
     let button = styler.button();
@@ -39,24 +43,16 @@ pub fn home<'a>(app: &'a App, styler: &Styler<'a>) -> Element<'a, Message> {
 
     let title_txt = text.title("Home");
 
-    // create animation
-    let id = unique_id!();
-    let test_button = animate_button(
+    let new_playlist = animate_button(
         |styler| {
             styler
                 .button()
-                .default(styler.text().default("test?"))
+                .default_text("New")
                 .full()
+                .map(|b| b.on_press(Message::NewPlaylist))
         },
-        |b| b.on_press(Message::None),
-        app.button_anim_data.get(&id).cloned().unwrap_or_default(),
-        id,
-        styler,
+        context.button(unique_id!()),
     );
-
-    let new_playlist = button
-        .default_text("New")
-        .map(|b| b.on_press(Message::NewPlaylist));
     // let playlist_url = default_text_input(
     //     "Youtube playlist URL",
     //     &app.home_playlists_widget_data.search_text,
@@ -68,7 +64,7 @@ pub fn home<'a>(app: &'a App, styler: &Styler<'a>) -> Element<'a, Message> {
     // .on_submit(Message::PlaylistURLSubmit);
 
     let upper_menu_content = container
-        .menu(column![row![title_txt, test_button], rule.default(2, true)].spacing(4))
+        .menu(column![row![title_txt], rule.default(2, true)].spacing(4))
         .padding(
             Padding::new(4.0)
                 .horizontal(4.0 + HOME_WIDGET_SPACING)
@@ -283,15 +279,15 @@ pub fn home<'a>(app: &'a App, styler: &Styler<'a>) -> Element<'a, Message> {
 
     notifs.append(&mut download_notification_list(
         &app.general_cache.downloading_track_data,
-        notification,
+        &notification,
     ));
     notifs.append(&mut initialization_notification_list(
         &app.playlist_init_data,
-        notification,
+        &notification,
     ));
     notifs.append(&mut playing_notification_list(
         &app.playlist_render_data,
-        styler,
+        &styler,
     ));
 
     // Note: notifications added *last* appear at the bottom
@@ -302,11 +298,16 @@ pub fn home<'a>(app: &'a App, styler: &Styler<'a>) -> Element<'a, Message> {
         NOTIFICATION_RENDER_DATA,
         app.general_cache.active_modal.as_ref(),
         app,
-        styler,
+        &styler,
+        context,
     )
 }
 
-pub fn player<'a>(app: &'a App, styler: &Styler<'a>) -> Element<'a, Message> {
+pub fn player<'a>(
+    app: &'a App,
+    styler: &'a Styler,
+    context: &AnimationContext<'a, widget::Id>,
+) -> Element<'a, Message> {
     // DATA COLLECTION //
 
     let text = styler.text();
@@ -577,73 +578,152 @@ pub fn player<'a>(app: &'a App, styler: &Styler<'a>) -> Element<'a, Message> {
     // buttons
 
     let download_button = if let DownloadState::Downloding = current_render_data.download_state {
-        button
-            .default(text.default(icons::STOP_DOWNLOAD).icon())
-            .map(move |b| {
-                let pid = current_playlist_id.clone();
-                b.on_press(Message::Action(Action::StopPlaylistDownload {
-                    playlist_id: pid.clone(),
-                }))
-            })
+        animate_button(
+            move |styler| {
+                styler
+                    .button()
+                    .default(styler.text().default(icons::STOP_DOWNLOAD).icon())
+                    .full()
+                    .map(move |b| {
+                        let pid = current_playlist_id.clone();
+                        b.on_press(Message::Action(Action::StopPlaylistDownload {
+                            playlist_id: pid.clone(),
+                        }))
+                    })
+            },
+            context.button(unique_id!()),
+        )
     } else if let DownloadState::StopPending = current_render_data.download_state {
-        button.default(text.default(icons::PENDING))
+        animate_button(
+            |styler| {
+                styler
+                    .button()
+                    .default(styler.text().default(icons::PENDING))
+                    .full()
+            },
+            context.button(unique_id!()),
+        )
     } else {
-        button
-            .default(text.default(icons::START_DOWNLOAD).icon())
-            .map(|b| {
-                b.on_press(Message::Action(Action::DownloadPlaylist {
-                    playlist_id: current_playlist_id.clone(),
-                }))
-            })
+        animate_button(
+            |styler| {
+                styler
+                    .button()
+                    .default(styler.text().default(icons::START_DOWNLOAD).icon())
+                    .full()
+                    .map(|b| {
+                        b.on_press(Message::Action(Action::DownloadPlaylist {
+                            playlist_id: current_playlist_id.clone(),
+                        }))
+                    })
+            },
+            context.button(unique_id!()),
+        )
     };
 
-    let loop_button = button.default(text.default(icons::LOOP).icon()).map(|b| {
-        b.on_press(Message::Action(Action::LoopTrack {
-            playlist_id: current_playlist_id.clone(),
-        }))
-    });
-    let shuffle_button = button
-        .default(text.default(icons::SHUFFLE).icon())
-        .map(|b| {
-            b.on_press(Message::Action(Action::ShufflePlaylist {
-                playlist_id: current_playlist_id.clone(),
-            }))
-        });
-    let organize_button = button
-        .default(text.default(icons::ORGANIZE).icon())
-        .map(|b| {
-            b.on_press(Message::Action(Action::OrganizePlaylist {
-                playlist_id: current_playlist_id.clone(),
-            }))
-        });
-    let previous_button = button
-        .default(text.default(icons::PREVIOUS).icon())
-        .map(|b| {
-            b.on_press(Message::Action(Action::PreviousTrack {
-                playlist_id: current_playlist_id.clone(),
-            }))
-        });
-    let next_button = button.default(text.default(icons::SKIP)).map(|b| {
-        b.on_press(Message::Action(Action::NextTrack {
-            playlist_id: current_playlist_id.clone(),
-        }))
-    });
+    let loop_button = animate_button(
+        |s| {
+            s.button()
+                .default(s.text().default(icons::LOOP).icon())
+                .full()
+                .map(|b| {
+                    b.on_press(Message::Action(Action::LoopTrack {
+                        playlist_id: current_playlist_id.clone(),
+                    }))
+                })
+        },
+        context.button(unique_id!()),
+    );
+    let shuffle_button = animate_button(
+        |s| {
+            s.button()
+                .default(s.text().default(icons::SHUFFLE).icon())
+                .full()
+                .map(|b| {
+                    b.on_press(Message::Action(Action::ShufflePlaylist {
+                        playlist_id: current_playlist_id.clone(),
+                    }))
+                })
+        },
+        context.button(unique_id!()),
+    );
+    let organize_button = animate_button(
+        |s| {
+            s.button()
+                .default(s.text().default(icons::ORGANIZE).icon())
+                .full()
+                .map(|b| {
+                    b.on_press(Message::Action(Action::OrganizePlaylist {
+                        playlist_id: current_playlist_id.clone(),
+                    }))
+                })
+        },
+        context.button(unique_id!()),
+    );
+    let previous_button = animate_button(
+        |s| {
+            s.button()
+                .default(s.text().default(icons::PREVIOUS).icon())
+                .full()
+                .map(|b| {
+                    b.on_press(Message::Action(Action::PreviousTrack {
+                        playlist_id: current_playlist_id.clone(),
+                    }))
+                })
+        },
+        context.button(unique_id!()),
+    );
+    let next_button = animate_button(
+        |s| {
+            s.button()
+                .default(s.text().default(icons::SKIP))
+                .full()
+                .map(|b| {
+                    b.on_press(Message::Action(Action::NextTrack {
+                        playlist_id: current_playlist_id.clone(),
+                    }))
+                })
+        },
+        context.button(unique_id!()),
+    );
     let play_button = if let PlayingState::Playing = current_render_data.playing_state {
-        button.default(text.default(icons::PAUSE)).map(|b| {
-            b.on_press(Message::Action(Action::PauseTrack {
-                playlist_id: current_playlist_id.clone(),
-            }))
-        })
+        animate_button(
+            |s| {
+                s.button()
+                    .default(s.text().default(icons::PAUSE).icon())
+                    .full()
+                    .map(|b| {
+                        b.on_press(Message::Action(Action::PauseTrack {
+                            playlist_id: current_playlist_id.clone(),
+                        }))
+                    })
+            },
+            context.button(unique_id!()),
+        )
     } else if matches!(current_render_data.playing_state, PlayingState::Paused)
         || matches!(current_render_data.playing_state, PlayingState::Seeking)
     {
-        button.default(text.default(icons::PLAY).icon()).map(|b| {
-            b.on_press(Message::Action(Action::ResumeTrack {
-                playlist_id: current_playlist_id.clone(),
-            }))
-        })
+        animate_button(
+            |s| {
+                s.button()
+                    .default(s.text().default(icons::PLAY).icon())
+                    .full()
+                    .map(|b| {
+                        b.on_press(Message::Action(Action::ResumeTrack {
+                            playlist_id: current_playlist_id.clone(),
+                        }))
+                    })
+            },
+            context.button(unique_id!()),
+        )
     } else {
-        button.default(text.default(icons::PLAY).icon())
+        animate_button(
+            |s| {
+                s.button()
+                    .default(s.text().default(icons::PLAY).icon())
+                    .full()
+            },
+            context.button(unique_id!()),
+        )
     };
 
     // progress bar
@@ -752,6 +832,7 @@ pub fn player<'a>(app: &'a App, styler: &Styler<'a>) -> Element<'a, Message> {
         NOTIFICATION_RENDER_DATA,
         app.general_cache.active_modal.as_ref(),
         app,
-        styler,
+        &styler,
+        context,
     )
 }
