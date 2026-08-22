@@ -1,10 +1,10 @@
 use iced::{
     Element, Padding,
-    widget::{Container, container},
+    widget::{Container, container, text},
 };
 
 use crate::styler::{
-    AbstractWidget,
+    AbstractWidget, TextStyler,
     styles::{ContainerStyle, Stylesheet},
 };
 
@@ -74,11 +74,15 @@ where
 #[derive(Debug, Clone)]
 pub struct ContainerStyler<'s> {
     stylesheet: &'s Stylesheet,
+    text_styler: TextStyler<'s>,
 }
 impl<'s> ContainerStyler<'s> {
     /// Creates a new [`ContainerStyler`].
-    pub fn new(stylesheet: &'s Stylesheet) -> Self {
-        Self { stylesheet }
+    pub fn new(stylesheet: &'s Stylesheet, text_styler: TextStyler<'s>) -> Self {
+        Self {
+            stylesheet,
+            text_styler,
+        }
     }
     /// Menu container. Implied to be less standout than main content.
     pub fn menu<'a, Message: Clone + 'a>(
@@ -141,5 +145,14 @@ impl<'s> ContainerStyler<'s> {
         content: impl Into<Element<'a, Message>>,
     ) -> Container<'a, Message> {
         container(content)
+    }
+    /// Default container for a tooltip that contains text.
+    pub fn tooltip_text<'a, Message: Clone + 'a>(
+        &self,
+        text: impl text::IntoFragment<'a>,
+    ) -> AbstractContainer<'a, Message> {
+        let tw = self.text_styler.default(text);
+        let style = self.stylesheet.main_content();
+        AbstractContainer::new(tw, style)
     }
 }

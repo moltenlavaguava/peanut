@@ -13,7 +13,7 @@ use crate::service::gui::widget_utils::page::build_page;
 use crate::service::playlist::enums::Artist;
 use crate::service::playlist::structs::Track;
 use crate::unique_id;
-use iced::widget::{self, Column, Image, Row, column, hover, row, space};
+use iced::widget::{self, Column, Image, Row, column, hover, row, space, tooltip};
 use iced::{Alignment, Element, Length, Padding};
 use peanut_gui_utils::custom_widgets::virtualized_scrollable::VirtualScrollableData;
 use peanut_gui_utils::icons;
@@ -41,7 +41,11 @@ pub fn home<'a>(
     let scrollable = styler.scrollable();
     let notification = styler.notification();
 
-    let title_txt = text.title("Home");
+    let title_txt = tooltip(
+        text.title("Home"),
+        container.home_menu_widget(text.title("Home")),
+        tooltip::Position::Right,
+    );
 
     let new_playlist = animate_button(
         |styler| {

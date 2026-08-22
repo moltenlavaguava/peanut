@@ -1,4 +1,6 @@
-use iced::Element;
+use std::time::Duration;
+
+use iced::{Element, Pixels, widget::tooltip};
 
 mod styles;
 mod stylesheets;
@@ -38,11 +40,67 @@ pub trait AbstractWidget<'a, T>
 where
     T: Into<Element<'a, Self::Message>>,
 {
-    type Message;
+    type Message: 'a;
     /// Converts this [`AbstractWidget`] into an opaque [`Element`]. If access to the interior element is desired,
     /// consider using [`map`](`Self::map`) to modify the inner widget first.
     fn build(self) -> Element<'a, Self::Message>;
     fn map(self, map: impl FnOnce(T) -> T + 'a) -> Self;
+}
+
+/// Contains data needed for creating tooltips.
+#[derive(Debug, Clone)]
+pub struct TooltipConfig {
+    position: tooltip::Position,
+    delay: Duration,
+    gap: Pixels,
+}
+impl TooltipConfig {
+    pub fn new(position: tooltip::Position, delay: Duration, gap: impl Into<Pixels>) -> Self {
+        Self {
+            position,
+            delay,
+            gap: gap.into(),
+        }
+    }
+    pub fn position(&self) -> tooltip::Position {
+        self.position
+    }
+    pub fn delay(&self) -> Duration {
+        self.delay
+    }
+}
+impl Default for TooltipConfig {
+    fn default() -> Self {
+        Self {
+            position: tooltip::Position::Top,
+            delay: Duration::from_millis(500),
+            gap: Pixels(0.0),
+        }
+    }
+}
+
+/// Addon trait for some [`AbstractWidget`]s that allows for a tooltip to be displayed without
+/// any extra tooltip text info (meaning the contents of the tooltip is provided by the widget
+/// itself).
+pub trait AutoTooltip<'a, T>: AbstractWidget<'a, T>
+where
+    T: Into<Element<'a, Self::Message>>,
+{
+    fn tooltip(
+        &mut self,
+        config: TooltipConfig,
+        tooltip: impl Into<Element<'a, Self::Message>>,
+    ) -> Self;
+    fn build_tooltip(
+        other_content: impl Into<Element<'a, Self::Message>>,
+        tooltip_content: impl Into<Element<'a, Self::Message>>,
+        config: TooltipConfig,
+    ) -> Element<'a, Self::Message> {
+        tooltip(other_content, tooltip_content, config.position())
+            .delay(config.delay)
+            .gap(config.gap)
+            .into()
+    }
 }
 
 /// Helper struct meant to ease the creation of widgets.
@@ -93,7 +151,8 @@ where
     }
     /// Create a new [`ContainerStyler`].
     pub fn container(&self) -> ContainerStyler<'_> {
-        ContainerStyler::new(self.stylesheet())
+        let text = self.text();
+        ContainerStyler::new(self.stylesheet(), text)
     }
     /// Create a new [`NotificationStyler`].
     pub fn notification(&self) -> NotificationStyler<'_> {
