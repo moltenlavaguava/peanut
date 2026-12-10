@@ -3443,6 +3443,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "peanut_gui_playground"
+version = "0.1.0"
+dependencies = [
+ "iced",
+ "log",
+ "num-traits",
+ "peanut_gui_utils",
+]
+
+[[package]]
 name = "peanut_gui_utils"
 version = "0.1.0"
 dependencies = [

@@ -37,3 +37,6 @@ log = "0.4.30"
 colored = "3.1.1"
 num-traits = "0.2.19"
 peanut_gui_utils = { path = "peanut_gui_utils" }
+
+[workspace]
+members = ["peanut_gui_utils", "peanut_gui_playground"]
