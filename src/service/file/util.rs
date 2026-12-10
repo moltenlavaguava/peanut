@@ -42,9 +42,16 @@ pub fn get_bin_app_paths() -> BinApps {
     let root_path = get_project_root().expect("Critical: could not find root directory path");
     // manipulate paths
     let bin_path = root_path.join("bin");
-    let yt_dlp_path = bin_path.join("yt-dlp_x86.exe");
-    let ffmpeg_path = bin_path.join("ffmpeg").join("ffmpeg.exe");
-    let deno_path = bin_path.join("deno.exe");
+
+    // windows (ew)
+    let (yt_dlp_path, ffmpeg_path, deno_path) = if cfg!(target_os="windows") {
+        (bin_path.join("yt-dlp_x86.exe"), bin_path.join("ffmpeg").join("ffmpeg.exe"), bin_path.join("deno.exe"))
+    } else if cfg!(target_os="linux") {
+        (bin_path.join("yt-dlp"), bin_path.join("ffmpeg").join("ffmpeg"), bin_path.join("deno"))
+    }
+    else {
+        panic!("operating system not supported")
+    };
     if !yt_dlp_path.is_file() || !ffmpeg_path.is_file() || !deno_path.is_file() {
         log::info!(
             "Paths: '{}' '{}' '{}'",
