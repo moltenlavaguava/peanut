@@ -27,7 +27,6 @@ where
         AbstractModalMessage::Global(Global::from(value))
     }
 }
-
 #[derive(Debug, Clone)]
 pub struct ModalMessage {
     pub msg: Arc<dyn Any + Send + Sync>,
