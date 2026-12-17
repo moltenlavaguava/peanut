@@ -1,7 +1,7 @@
 use std::any::Any;
 use std::collections::{HashMap, HashSet};
 
-use iced::{Element, Subscription, Task};
+use iced::{Element, Subscription, Task, Widget};
 
 use crate::custom_widgets::probe::probe;
 use crate::key::RawKey;

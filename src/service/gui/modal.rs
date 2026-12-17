@@ -136,7 +136,7 @@ where
         opaque(
             cs.default_modal_background(sized_modal)
                 .map(|c| c.center(Length::Fill)),
-        )
+        ).into()
     }
 
     fn update(&mut self, app: &mut App, message: Arc<dyn Any + Send + Sync>) -> Task<Message> {

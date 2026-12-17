@@ -22,6 +22,13 @@ use crate::service::{
 
 pub fn update(app: &mut App, message: Message) -> Task<Message> {
     match message {
+        Message::IconFontLoaded(result) => {
+            //
+            if result.is_err() {
+                log::error!("Error loading icon font: {result}")
+            }
+            Task::none()
+        }
         Message::PlaylistURLSubmit(s) => {
             log::info!("playlist url: {}", s);
             // try to create a url

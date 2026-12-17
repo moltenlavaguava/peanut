@@ -96,7 +96,7 @@ where
         tooltip_content: impl Into<Element<'a, Self::Message>>,
         config: TooltipConfig,
     ) -> Element<'a, Self::Message> {
-        tooltip(other_content, tooltip_content, config.position())
+        tooltip(tooltip_content, config.position())
             .delay(config.delay)
             .gap(config.gap)
             .into()

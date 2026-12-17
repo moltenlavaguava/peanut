@@ -157,6 +157,8 @@ pub enum Message {
     ModalMessage(ModalMessage),
     HideModal,
     Test,
+    // The icon font loaded at the start.
+    IconFontLoaded(Result<(), iced::font::Error>),
     /// Message for providing log messages to the gui.
     Log(String),
     ButtonMouseData(ButtonChangeID<widget::Id>),

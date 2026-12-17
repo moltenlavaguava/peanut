@@ -95,6 +95,14 @@ impl App {
         let theme = Theme::Dark;
         let styler = Styler::new(theme);
 
+        // create font
+        let icon_font_data = include_bytes!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/fonts/peanuticons.ttf"
+        ));
+
+        iced::font::load(icon_font_data).map(Message::IconFontLoaded);
+
         (
             Self {
                 communication,
@@ -197,17 +205,11 @@ impl GuiService {
             log_rx,
         };
 
-        let icon_font_data = include_bytes!(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/fonts/peanuticons.ttf"
-        ));
-
         let application =
             iced::application(move || App::new(flags.clone()), App::update, App::view)
                 .subscription(App::subscription)
                 .theme(App::theme)
                 .title("peanut")
-                .font(icon_font_data)
                 .exit_on_close_request(true);
 
         application.run()
