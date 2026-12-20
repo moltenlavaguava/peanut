@@ -1,11 +1,11 @@
 use iced::{
-    Element, Event, Length, Point, Rectangle, Size,
+    Element, Event, Length, Rectangle, Size, Vector,
     advanced::{
         Layout, Widget,
-        layout::{self, Limits},
-        renderer,
+        layout::Limits,
+        overlay, renderer,
         widget::{
-            Operation, Tree,
+            Meta, Operation, Tree,
             tree::{State, Tag},
         },
     },
@@ -183,6 +183,13 @@ where
     }
 }
 
+impl<'a, Message, Theme, Renderer> Meta for VirtualizedScrollable<'a, Message, Theme, Renderer>
+where
+    Theme: iced::widget::scrollable::Catalog,
+    Renderer: iced::advanced::Renderer,
+{
+}
+
 impl<'a, Message, Theme, Renderer> Widget<Message, Theme, Renderer>
     for VirtualizedScrollable<'a, Message, Theme, Renderer>
 where
@@ -222,12 +229,7 @@ where
         tree.diff_children(&mut self.visible_elements);
     }
 
-    fn layout(
-        &mut self,
-        tree: &mut iced::advanced::widget::Tree,
-        renderer: &Renderer,
-        limits: &iced::advanced::layout::Limits,
-    ) -> iced::advanced::layout::Node {
+    fn layout(&mut self, tree: &mut Tree, renderer: &Renderer, limits: &Limits) {
         // Get viewport size
         let viewport_size = limits.resolve(self.width, self.height, Size::ZERO);
 
@@ -267,7 +269,9 @@ where
         // Update active visible children inside tree structure when scrolling
         tree.diff_children(&mut self.visible_elements);
 
-        let mut child_nodes = Vec::new();
+        // The viewport size is the size of this widget; children get their own
+        // size and position (translation) written into their trees below.
+        tree.size = viewport_size;
 
         let scrollbar_width = self.scrollbar.width;
         let scrollbar_margin = self.scrollbar.margin;
@@ -286,18 +290,12 @@ where
                 .height(Length::Fixed(self.item_height));
 
             // Run standard layout against the managed tree indices
-            let mut child_node = self.visible_elements[idx].as_widget_mut().layout(
-                &mut tree.children[idx],
-                renderer,
-                &child_limits,
-            );
+            self.visible_elements[idx].layout(&mut tree.children[idx], renderer, &child_limits);
 
-            child_node =
-                child_node.move_to(Point::new(0.0, i as f32 * self.item_height - scroll_offset));
-            child_nodes.push(child_node);
+            // Position the child relative to this widget.
+            tree.children[idx].translation =
+                Vector::new(0.0, i as f32 * self.item_height - scroll_offset);
         }
-
-        layout::Node::with_children(viewport_size, child_nodes)
     }
 
     fn draw(
@@ -306,17 +304,12 @@ where
         renderer: &mut Renderer,
         theme: &Theme,
         style: &iced::advanced::renderer::Style,
-        layout: iced::advanced::Layout<'_>,
+        layout: Layout,
         cursor: iced::advanced::mouse::Cursor,
         viewport: &iced::Rectangle,
     ) {
         let state: &ScrollableState = tree.state.downcast_ref();
         let bounds = layout.bounds();
-
-        // Defensive clamping against shrinking datasets
-        let start_index = state.last_start_index.min(self.item_count);
-        let end_index = state.last_end_index.min(self.item_count);
-        let start_index = start_index.min(end_index);
 
         let total_content_height = self.item_height * self.item_count as f32;
         let mut is_scrollbar_hovered = false;
@@ -361,21 +354,22 @@ where
         };
 
         renderer.with_layer(bounds, |renderer| {
-            // Only draw visible children
-            for (idx, (_, child_layout)) in
-                (start_index..end_index).zip(layout.children()).enumerate()
+            // Only draw visible children (the zip stops at the shorter side, so
+            // a stale tree or element list can never be indexed out of range)
+            for (element, (child_layout, child_tree)) in self
+                .visible_elements
+                .iter()
+                .zip(layout.iter(&tree.children))
             {
-                if idx < self.visible_elements.len() {
-                    self.visible_elements[idx].as_widget().draw(
-                        &tree.children[idx],
-                        renderer,
-                        theme,
-                        style,
-                        child_layout,
-                        child_cursor,
-                        viewport,
-                    );
-                }
+                element.draw(
+                    child_tree,
+                    renderer,
+                    theme,
+                    style,
+                    child_layout,
+                    child_cursor,
+                    viewport,
+                );
             }
         });
 
@@ -459,7 +453,7 @@ where
         &mut self,
         tree: &mut Tree,
         event: &iced::Event,
-        layout: layout::Layout<'_>,
+        layout: Layout,
         cursor: iced::advanced::mouse::Cursor,
         renderer: &Renderer,
         shell: &mut iced::advanced::Shell<'_, Message>,
@@ -607,41 +601,40 @@ where
                 .map(|i| (self.widget_fn)(i))
                 .collect();
             tree.diff_children(&mut self.visible_elements);
+
+            // These children were just created and have not been laid out
+            // yet (size and translation are still zero), so don't forward the
+            // event to them.
+            return;
         }
 
-        let mut children_layouts = layout.children();
-        for (idx, _i) in (start_index..end_index).enumerate() {
-            if let Some(child_layout) = children_layouts.next() {
-                if idx < self.visible_elements.len() {
-                    self.visible_elements[idx].as_widget_mut().update(
-                        &mut tree.children[idx],
-                        event,
-                        child_layout,
-                        child_cursor,
-                        renderer,
-                        shell,
-                        viewport,
-                    );
-                }
-            }
+        for (element, (child_layout, child_tree)) in self
+            .visible_elements
+            .iter_mut()
+            .zip(layout.iter_mut(&mut tree.children))
+        {
+            element.update(
+                child_tree,
+                event,
+                child_layout,
+                child_cursor,
+                renderer,
+                shell,
+                viewport,
+            );
         }
     }
 
     fn mouse_interaction(
         &self,
         tree: &Tree,
-        layout: Layout<'_>,
+        layout: Layout,
         cursor: mouse::Cursor,
         viewport: &Rectangle,
         renderer: &Renderer,
     ) -> mouse::Interaction {
         let state: &ScrollableState = tree.state.downcast_ref();
         let bounds = layout.bounds();
-
-        // Defensive clamping against shrinking datasets
-        let start_index = state.last_start_index.min(self.item_count);
-        let end_index = state.last_end_index.min(self.item_count);
-        let start_index = start_index.min(end_index);
 
         let total_content_height = self.item_height * self.item_count as f32;
         let mut is_scrollbar_hovered = false;
@@ -690,24 +683,22 @@ where
         };
 
         let mut interaction = mouse::Interaction::None;
-        let mut children_layouts = layout.children();
 
-        for (idx, _i) in (start_index..end_index).enumerate() {
-            if let Some(child_layout) = children_layouts.next() {
-                if idx < self.visible_elements.len() {
-                    let child_interaction =
-                        self.visible_elements[idx].as_widget().mouse_interaction(
-                            &tree.children[idx],
-                            child_layout,
-                            child_cursor,
-                            viewport,
-                            renderer,
-                        );
+        for (element, (child_layout, child_tree)) in self
+            .visible_elements
+            .iter()
+            .zip(layout.iter(&tree.children))
+        {
+            let child_interaction = element.mouse_interaction(
+                child_tree,
+                child_layout,
+                child_cursor,
+                viewport,
+                renderer,
+            );
 
-                    if child_interaction > interaction {
-                        interaction = child_interaction;
-                    }
-                }
+            if child_interaction > interaction {
+                interaction = child_interaction;
             }
         }
 
@@ -717,36 +708,34 @@ where
     fn overlay<'b>(
         &'b mut self,
         tree: &'b mut Tree,
-        layout: Layout<'b>,
+        layout: Layout,
         renderer: &Renderer,
         viewport: &Rectangle,
         translation: iced::Vector,
-    ) -> Option<iced::advanced::overlay::Element<'b, Message, Theme, Renderer>> {
-        let visible_elements = &mut self.visible_elements;
-
-        // Iterating over disjoint mutable values allows early returns of borrows
-        for (child_element, (child_tree, child_layout)) in visible_elements
+        window: Size,
+    ) -> Vec<overlay::Element<'b, Message, Theme, Renderer>> {
+        // Overlays are a list now, so every child can contribute its own.
+        self.visible_elements
             .iter_mut()
-            .zip(tree.children.iter_mut().zip(layout.children()))
-        {
-            if let Some(overlay) = child_element.as_widget_mut().overlay(
-                child_tree,
-                child_layout,
-                renderer,
-                viewport,
-                translation,
-            ) {
-                return Some(overlay);
-            }
-        }
-
-        None
+            .zip(layout.iter_mut(&mut tree.children))
+            .flat_map(|(element, (child_layout, child_tree))| {
+                element.overlay(
+                    child_tree,
+                    child_layout,
+                    renderer,
+                    viewport,
+                    translation,
+                    window,
+                )
+            })
+            .collect()
     }
 
     fn operate(
         &mut self,
         tree: &mut Tree,
-        layout: Layout<'_>,
+        layout: Layout,
+        _viewport: &Rectangle,
         _renderer: &Renderer,
         operation: &mut dyn Operation,
     ) {
@@ -762,13 +751,25 @@ where
         }
 
         impl<'a> iced::advanced::widget::operation::Scrollable for OperationState<'a> {
-            fn snap_to(&mut self, offset: iced::widget::scrollable::RelativeOffset<Option<f32>>) {
+            fn snap_to(
+                &mut self,
+                offset: iced::widget::scrollable::RelativeOffset<Option<f32>>,
+                _animation: iced::widget::operation::Animation,
+                _bounds: Rectangle,
+                _content: Size,
+            ) {
                 if let Some(y) = offset.y {
                     *self.scroll_offset = (y * self.max_scroll).clamp(0.0, self.max_scroll);
                 }
             }
 
-            fn scroll_to(&mut self, offset: iced::widget::scrollable::AbsoluteOffset<Option<f32>>) {
+            fn scroll_to(
+                &mut self,
+                offset: iced::widget::scrollable::AbsoluteOffset<Option<f32>>,
+                _animation: iced::widget::operation::Animation,
+                _bounds: Rectangle,
+                _content: Size,
+            ) {
                 if let Some(y) = offset.y {
                     *self.scroll_offset = y.clamp(0.0, self.max_scroll);
                 }
@@ -777,8 +778,9 @@ where
             fn scroll_by(
                 &mut self,
                 offset: iced::widget::scrollable::AbsoluteOffset,
+                _animation: iced::widget::operation::Animation,
                 _bounds: Rectangle,
-                _content_bounds: Rectangle,
+                _content: Size,
             ) {
                 *self.scroll_offset = (*self.scroll_offset + offset.y).clamp(0.0, self.max_scroll);
             }
@@ -787,12 +789,7 @@ where
         operation.scrollable(
             self.id.as_ref(),
             bounds,
-            Rectangle {
-                x: bounds.x,
-                y: bounds.y,
-                width: bounds.width,
-                height: total_content_height,
-            },
+            Size::new(bounds.width, total_content_height),
             iced::Vector::new(0.0, state.scroll_offset),
             &mut OperationState {
                 scroll_offset: &mut state.scroll_offset,
@@ -807,6 +804,6 @@ where
     Message: 'a,
 {
     fn from(value: VirtualizedScrollable<'a, Message>) -> Self {
-        Self::new(value)
+        Widget::_boxed(value)
     }
 }

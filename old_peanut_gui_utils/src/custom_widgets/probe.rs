@@ -9,7 +9,7 @@ use std::hash::{Hash, Hasher};
 use iced::advanced::layout::{self, Layout};
 use iced::advanced::overlay;
 use iced::advanced::renderer;
-use iced::advanced::widget::{Id, Operation, Tree, tree};
+use iced::advanced::widget::{Id, Meta, Operation, Tree, tree};
 use iced::advanced::{Shell, Widget};
 use iced::{Element, Event, Length, Rectangle, Size, Vector, mouse, window};
 
@@ -25,7 +25,8 @@ where
     Theme: 'a,
     Renderer: renderer::Renderer + 'a,
 {
-    Element::new(Probe {
+    // `Element::new` is private now; box the widget through the trait instead.
+    Widget::_boxed(Probe {
         content: content.into(),
         on_change: Box::new(on_change),
     })
@@ -72,7 +73,7 @@ impl Operation for Collect {
         operate(self);
     }
 
-    fn container(&mut self, _id: Option<&Id>, _bounds: Rectangle) {}
+    fn container(&mut self, _id: Option<&Id>, _bounds: Rectangle, _viewport: &Rectangle) {}
 
     fn custom(&mut self, _id: Option<&Id>, _bounds: Rectangle, state: &mut dyn Any) {
         if let Some(TrackedKey(key)) = state.downcast_ref::<TrackedKey>() {
@@ -86,6 +87,8 @@ impl Operation for Collect {
         }
     }
 }
+
+impl<'a, Message, Theme, Renderer> Meta for Probe<'a, Message, Theme, Renderer> {}
 
 impl<'a, Message, Theme, Renderer> Widget<Message, Theme, Renderer>
     for Probe<'a, Message, Theme, Renderer>
@@ -107,18 +110,14 @@ where
     }
 
     fn size(&self) -> Size<Length> {
-        self.content.as_widget().size()
+        self.content.size()
     }
 
-    fn layout(
-        &mut self,
-        tree: &mut Tree,
-        renderer: &Renderer,
-        limits: &layout::Limits,
-    ) -> layout::Node {
-        self.content
-            .as_widget_mut()
-            .layout(&mut tree.children[0], renderer, limits)
+    fn layout(&mut self, tree: &mut Tree, renderer: &Renderer, limits: &layout::Limits) {
+        // Layout results live in the tree now: the child writes its own size
+        // into `tree.children[0]`, and this widget takes the same size.
+        self.content.layout(&mut tree.children[0], renderer, limits);
+        tree.size = tree.children[0].size;
     }
 
     fn draw(
@@ -127,16 +126,18 @@ where
         renderer: &mut Renderer,
         theme: &Theme,
         style: &renderer::Style,
-        layout: Layout<'_>,
+        layout: Layout,
         cursor: mouse::Cursor,
         viewport: &Rectangle,
     ) {
-        self.content.as_widget().draw(
-            &tree.children[0],
+        let (child_layout, child_tree) = layout.iter(&tree.children).next().unwrap();
+
+        self.content.draw(
+            child_tree,
             renderer,
             theme,
             style,
-            layout,
+            child_layout,
             cursor,
             viewport,
         );
@@ -145,25 +146,31 @@ where
     fn operate(
         &mut self,
         tree: &mut Tree,
-        layout: Layout<'_>,
+        layout: Layout,
+        viewport: &Rectangle,
         renderer: &Renderer,
         operation: &mut dyn Operation,
     ) {
+        let (child_layout, child_tree) = layout.iter_mut(&mut tree.children).next().unwrap();
+
         self.content
-            .as_widget_mut()
-            .operate(&mut tree.children[0], layout, renderer, operation);
+            .operate(child_tree, child_layout, viewport, renderer, operation);
     }
 
     fn update(
         &mut self,
         tree: &mut Tree,
         event: &Event,
-        layout: Layout<'_>,
+        layout: Layout,
         cursor: mouse::Cursor,
         renderer: &Renderer,
         shell: &mut Shell<'_, Message>,
         viewport: &Rectangle,
     ) {
+        // `tree.state` and `tree.children` are disjoint fields, so the child
+        // borrow below can live alongside the state accesses.
+        let (child_layout, child_tree) = layout.iter_mut(&mut tree.children).next().unwrap();
+
         match event {
             // `responsive` content can change on resize without a rebuild.
             Event::Window(window::Event::Resized(_)) => {
@@ -173,9 +180,10 @@ where
                 if tree.state.downcast_ref::<State>().dirty {
                     let mut collect = Collect::new();
 
-                    self.content.as_widget_mut().operate(
-                        &mut tree.children[0],
-                        layout,
+                    self.content.operate(
+                        child_tree,
+                        child_layout,
+                        viewport,
                         renderer,
                         &mut collect,
                     );
@@ -196,10 +204,10 @@ where
             _ => {}
         }
 
-        self.content.as_widget_mut().update(
-            &mut tree.children[0],
+        self.content.update(
+            child_tree,
             event,
-            layout,
+            child_layout,
             cursor,
             renderer,
             shell,
@@ -210,34 +218,35 @@ where
     fn mouse_interaction(
         &self,
         tree: &Tree,
-        layout: Layout<'_>,
+        layout: Layout,
         cursor: mouse::Cursor,
         viewport: &Rectangle,
         renderer: &Renderer,
     ) -> mouse::Interaction {
-        self.content.as_widget().mouse_interaction(
-            &tree.children[0],
-            layout,
-            cursor,
-            viewport,
-            renderer,
-        )
+        let (child_layout, child_tree) = layout.iter(&tree.children).next().unwrap();
+
+        self.content
+            .mouse_interaction(child_tree, child_layout, cursor, viewport, renderer)
     }
 
     fn overlay<'b>(
         &'b mut self,
         tree: &'b mut Tree,
-        layout: Layout<'b>,
+        layout: Layout,
         renderer: &Renderer,
         viewport: &Rectangle,
         translation: Vector,
-    ) -> Option<overlay::Element<'b, Message, Theme, Renderer>> {
-        self.content.as_widget_mut().overlay(
-            &mut tree.children[0],
-            layout,
+        window: Size,
+    ) -> Vec<overlay::Element<'b, Message, Theme, Renderer>> {
+        let (child_layout, child_tree) = layout.iter_mut(&mut tree.children).next().unwrap();
+
+        self.content.overlay(
+            child_tree,
+            child_layout,
             renderer,
             viewport,
             translation,
+            window,
         )
     }
 }

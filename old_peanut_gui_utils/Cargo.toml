@@ -1,5 +1,5 @@
 [package]
-name = "peanut_gui_utils"
+name = "old_peanut_gui_utils"
 version = "0.1.0"
 edition = "2024"
 

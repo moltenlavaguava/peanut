@@ -1,0 +1,2257 @@
+    Checking peanut_gui_utils v0.1.0 (/home/jacob/Projects/peanut/peanut_gui_utils)
+error[E0433]: cannot find `Node` in `layout`
+   --> peanut_gui_utils/src/custom_widgets/full_button.rs:200:17
+    |
+200 |         layout::Node::with_children(size, vec![aligned_child])
+    |                 ^^^^ could not find `Node` in `layout`
+
+error[E0433]: cannot find `Node` in `layout`
+   --> peanut_gui_utils/src/custom_widgets/virtualized_scrollable.rs:300:17
+    |
+300 |         layout::Node::with_children(viewport_size, child_nodes)
+    |                 ^^^^ could not find `Node` in `layout`
+
+error[E0425]: cannot find type `Node` in module `layout`
+   --> peanut_gui_utils/src/custom_widgets/full_button.rs:180:18
+    |
+180 |     ) -> layout::Node {
+    |                  ^^^^ not found in `layout`
+
+error[E0425]: cannot find type `Node` in module `layout`
+   --> peanut_gui_utils/src/custom_widgets/probe.rs:118:18
+    |
+118 |     ) -> layout::Node {
+    |                  ^^^^ not found in `layout`
+
+error[E0425]: cannot find type `Node` in module `iced::advanced::layout`
+   --> peanut_gui_utils/src/custom_widgets/virtualized_scrollable.rs:230:34
+    |
+230 |     ) -> iced::advanced::layout::Node {
+    |                                  ^^^^ not found in `iced::advanced::layout`
+
+error[E0425]: cannot find type `Node` in module `layout`
+  --> peanut_gui_utils/src/marker.rs:54:18
+   |
+54 |     ) -> layout::Node {
+   |                  ^^^^ not found in `layout`
+
+error[E0107]: struct takes 3 generic arguments but 4 generic arguments were supplied
+  --> peanut_gui_utils/src/util/animating.rs:57:6
+   |
+57 | ) -> Transition<'a, Message, iced::Theme, iced::Renderer, P>
+   |      ^^^^^^^^^^ expected 3 generic arguments            --- help: remove the unnecessary generic argument
+   |
+note: struct defined here, with 3 generic parameters: `Message`, `W`, `P`
+  --> /home/jacob/.cargo/git/checkouts/iced-3e930cb38a75fe30/1778a67/widget/src/transition.rs:43:12
+   |
+43 | pub struct Transition<'a, Message, W, P>
+   |            ^^^^^^^^^^     -------  -  -
+
+error[E0107]: struct takes 3 generic arguments but 4 generic arguments were supplied
+  --> peanut_gui_utils/src/util/animating.rs:72:6
+   |
+72 | ) -> Transition<'a, Message, iced::Theme, iced::Renderer, P>
+   |      ^^^^^^^^^^ expected 3 generic arguments            --- help: remove the unnecessary generic argument
+   |
+note: struct defined here, with 3 generic parameters: `Message`, `W`, `P`
+  --> /home/jacob/.cargo/git/checkouts/iced-3e930cb38a75fe30/1778a67/widget/src/transition.rs:43:12
+   |
+43 | pub struct Transition<'a, Message, W, P>
+   |            ^^^^^^^^^^     -------  -  -
+
+error[E0107]: struct takes 3 generic arguments but 4 generic arguments were supplied
+   --> peanut_gui_utils/src/util/animating.rs:139:6
+    |
+139 | ) -> Transition<'a, Message, iced::Theme, iced::Renderer, Animation<bool>>
+    |      ^^^^^^^^^^ expected 3 generic arguments            ----------------- help: remove the unnecessary generic argument
+    |
+note: struct defined here, with 3 generic parameters: `Message`, `W`, `P`
+   --> /home/jacob/.cargo/git/checkouts/iced-3e930cb38a75fe30/1778a67/widget/src/transition.rs:43:12
+    |
+ 43 | pub struct Transition<'a, Message, W, P>
+    |            ^^^^^^^^^^     -------  -  -
+
+error[E0107]: struct takes 0 lifetime arguments but 1 lifetime argument was supplied
+   --> peanut_gui_utils/src/custom_widgets/full_button.rs:209:17
+    |
+209 |         layout: Layout<'_>,
+    |                 ^^^^^^---- help: remove the unnecessary generics
+    |                 |
+    |                 expected 0 lifetime arguments
+    |
+note: struct defined here, with 0 lifetime parameters
+   --> /home/jacob/.cargo/git/checkouts/iced-3e930cb38a75fe30/1778a67/core/src/layout.rs:13:12
+    |
+ 13 | pub struct Layout {
+    |            ^^^^^^
+
+error[E0107]: struct takes 0 lifetime arguments but 1 lifetime argument was supplied
+   --> peanut_gui_utils/src/custom_widgets/full_button.rs:259:17
+    |
+259 |         layout: Layout<'_>,
+    |                 ^^^^^^---- help: remove the unnecessary generics
+    |                 |
+    |                 expected 0 lifetime arguments
+    |
+note: struct defined here, with 0 lifetime parameters
+   --> /home/jacob/.cargo/git/checkouts/iced-3e930cb38a75fe30/1778a67/core/src/layout.rs:13:12
+    |
+ 13 | pub struct Layout {
+    |            ^^^^^^
+
+error[E0107]: struct takes 0 lifetime arguments but 1 lifetime argument was supplied
+   --> peanut_gui_utils/src/custom_widgets/full_button.rs:277:17
+    |
+277 |         layout: Layout<'_>,
+    |                 ^^^^^^---- help: remove the unnecessary generics
+    |                 |
+    |                 expected 0 lifetime arguments
+    |
+note: struct defined here, with 0 lifetime parameters
+   --> /home/jacob/.cargo/git/checkouts/iced-3e930cb38a75fe30/1778a67/core/src/layout.rs:13:12
+    |
+ 13 | pub struct Layout {
+    |            ^^^^^^
+
+error[E0107]: struct takes 0 lifetime arguments but 1 lifetime argument was supplied
+   --> peanut_gui_utils/src/custom_widgets/probe.rs:130:17
+    |
+130 |         layout: Layout<'_>,
+    |                 ^^^^^^---- help: remove the unnecessary generics
+    |                 |
+    |                 expected 0 lifetime arguments
+    |
+note: struct defined here, with 0 lifetime parameters
+   --> /home/jacob/.cargo/git/checkouts/iced-3e930cb38a75fe30/1778a67/core/src/layout.rs:13:12
+    |
+ 13 | pub struct Layout {
+    |            ^^^^^^
+
+error[E0107]: struct takes 0 lifetime arguments but 1 lifetime argument was supplied
+   --> peanut_gui_utils/src/custom_widgets/probe.rs:148:17
+    |
+148 |         layout: Layout<'_>,
+    |                 ^^^^^^---- help: remove the unnecessary generics
+    |                 |
+    |                 expected 0 lifetime arguments
+    |
+note: struct defined here, with 0 lifetime parameters
+   --> /home/jacob/.cargo/git/checkouts/iced-3e930cb38a75fe30/1778a67/core/src/layout.rs:13:12
+    |
+ 13 | pub struct Layout {
+    |            ^^^^^^
+
+error[E0107]: struct takes 0 lifetime arguments but 1 lifetime argument was supplied
+   --> peanut_gui_utils/src/custom_widgets/probe.rs:161:17
+    |
+161 |         layout: Layout<'_>,
+    |                 ^^^^^^---- help: remove the unnecessary generics
+    |                 |
+    |                 expected 0 lifetime arguments
+    |
+note: struct defined here, with 0 lifetime parameters
+   --> /home/jacob/.cargo/git/checkouts/iced-3e930cb38a75fe30/1778a67/core/src/layout.rs:13:12
+    |
+ 13 | pub struct Layout {
+    |            ^^^^^^
+
+error[E0107]: struct takes 0 lifetime arguments but 1 lifetime argument was supplied
+   --> peanut_gui_utils/src/custom_widgets/probe.rs:213:17
+    |
+213 |         layout: Layout<'_>,
+    |                 ^^^^^^---- help: remove the unnecessary generics
+    |                 |
+    |                 expected 0 lifetime arguments
+    |
+note: struct defined here, with 0 lifetime parameters
+   --> /home/jacob/.cargo/git/checkouts/iced-3e930cb38a75fe30/1778a67/core/src/layout.rs:13:12
+    |
+ 13 | pub struct Layout {
+    |            ^^^^^^
+
+error[E0107]: struct takes 0 lifetime arguments but 1 lifetime argument was supplied
+   --> peanut_gui_utils/src/custom_widgets/probe.rs:230:17
+    |
+230 |         layout: Layout<'b>,
+    |                 ^^^^^^---- help: remove the unnecessary generics
+    |                 |
+    |                 expected 0 lifetime arguments
+    |
+note: struct defined here, with 0 lifetime parameters
+   --> /home/jacob/.cargo/git/checkouts/iced-3e930cb38a75fe30/1778a67/core/src/layout.rs:13:12
+    |
+ 13 | pub struct Layout {
+    |            ^^^^^^
+
+error[E0107]: struct takes 0 lifetime arguments but 1 lifetime argument was supplied
+   --> peanut_gui_utils/src/custom_widgets/virtualized_scrollable.rs:309:33
+    |
+309 |         layout: iced::advanced::Layout<'_>,
+    |                                 ^^^^^^---- help: remove the unnecessary generics
+    |                                 |
+    |                                 expected 0 lifetime arguments
+    |
+note: struct defined here, with 0 lifetime parameters
+   --> /home/jacob/.cargo/git/checkouts/iced-3e930cb38a75fe30/1778a67/core/src/layout.rs:13:12
+    |
+ 13 | pub struct Layout {
+    |            ^^^^^^
+
+error[E0107]: struct takes 0 lifetime arguments but 1 lifetime argument was supplied
+   --> peanut_gui_utils/src/custom_widgets/virtualized_scrollable.rs:462:25
+    |
+462 |         layout: layout::Layout<'_>,
+    |                         ^^^^^^---- help: remove the unnecessary generics
+    |                         |
+    |                         expected 0 lifetime arguments
+    |
+note: struct defined here, with 0 lifetime parameters
+   --> /home/jacob/.cargo/git/checkouts/iced-3e930cb38a75fe30/1778a67/core/src/layout.rs:13:12
+    |
+ 13 | pub struct Layout {
+    |            ^^^^^^
+
+error[E0107]: struct takes 0 lifetime arguments but 1 lifetime argument was supplied
+   --> peanut_gui_utils/src/custom_widgets/virtualized_scrollable.rs:633:17
+    |
+633 |         layout: Layout<'_>,
+    |                 ^^^^^^---- help: remove the unnecessary generics
+    |                 |
+    |                 expected 0 lifetime arguments
+    |
+note: struct defined here, with 0 lifetime parameters
+   --> /home/jacob/.cargo/git/checkouts/iced-3e930cb38a75fe30/1778a67/core/src/layout.rs:13:12
+    |
+ 13 | pub struct Layout {
+    |            ^^^^^^
+
+error[E0107]: struct takes 0 lifetime arguments but 1 lifetime argument was supplied
+   --> peanut_gui_utils/src/custom_widgets/virtualized_scrollable.rs:720:17
+    |
+720 |         layout: Layout<'b>,
+    |                 ^^^^^^---- help: remove the unnecessary generics
+    |                 |
+    |                 expected 0 lifetime arguments
+    |
+note: struct defined here, with 0 lifetime parameters
+   --> /home/jacob/.cargo/git/checkouts/iced-3e930cb38a75fe30/1778a67/core/src/layout.rs:13:12
+    |
+ 13 | pub struct Layout {
+    |            ^^^^^^
+
+error[E0107]: struct takes 0 lifetime arguments but 1 lifetime argument was supplied
+   --> peanut_gui_utils/src/custom_widgets/virtualized_scrollable.rs:749:17
+    |
+749 |         layout: Layout<'_>,
+    |                 ^^^^^^---- help: remove the unnecessary generics
+    |                 |
+    |                 expected 0 lifetime arguments
+    |
+note: struct defined here, with 0 lifetime parameters
+   --> /home/jacob/.cargo/git/checkouts/iced-3e930cb38a75fe30/1778a67/core/src/layout.rs:13:12
+    |
+ 13 | pub struct Layout {
+    |            ^^^^^^
+
+error[E0107]: struct takes 0 lifetime arguments but 1 lifetime argument was supplied
+  --> peanut_gui_utils/src/marker.rs:66:17
+   |
+66 |         layout: Layout<'_>,
+   |                 ^^^^^^---- help: remove the unnecessary generics
+   |                 |
+   |                 expected 0 lifetime arguments
+   |
+note: struct defined here, with 0 lifetime parameters
+  --> /home/jacob/.cargo/git/checkouts/iced-3e930cb38a75fe30/1778a67/core/src/layout.rs:13:12
+   |
+13 | pub struct Layout {
+   |            ^^^^^^
+
+error[E0107]: struct takes 0 lifetime arguments but 1 lifetime argument was supplied
+  --> peanut_gui_utils/src/marker.rs:84:17
+   |
+84 |         layout: Layout<'_>,
+   |                 ^^^^^^---- help: remove the unnecessary generics
+   |                 |
+   |                 expected 0 lifetime arguments
+   |
+note: struct defined here, with 0 lifetime parameters
+  --> /home/jacob/.cargo/git/checkouts/iced-3e930cb38a75fe30/1778a67/core/src/layout.rs:13:12
+   |
+13 | pub struct Layout {
+   |            ^^^^^^
+
+error[E0107]: struct takes 0 lifetime arguments but 1 lifetime argument was supplied
+  --> peanut_gui_utils/src/marker.rs:99:17
+   |
+99 |         layout: Layout<'_>,
+   |                 ^^^^^^---- help: remove the unnecessary generics
+   |                 |
+   |                 expected 0 lifetime arguments
+   |
+note: struct defined here, with 0 lifetime parameters
+  --> /home/jacob/.cargo/git/checkouts/iced-3e930cb38a75fe30/1778a67/core/src/layout.rs:13:12
+   |
+13 | pub struct Layout {
+   |            ^^^^^^
+
+error[E0107]: struct takes 0 lifetime arguments but 1 lifetime argument was supplied
+   --> peanut_gui_utils/src/marker.rs:119:17
+    |
+119 |         layout: Layout<'_>,
+    |                 ^^^^^^---- help: remove the unnecessary generics
+    |                 |
+    |                 expected 0 lifetime arguments
+    |
+note: struct defined here, with 0 lifetime parameters
+   --> /home/jacob/.cargo/git/checkouts/iced-3e930cb38a75fe30/1778a67/core/src/layout.rs:13:12
+    |
+ 13 | pub struct Layout {
+    |            ^^^^^^
+
+error[E0107]: struct takes 0 lifetime arguments but 1 lifetime argument was supplied
+   --> peanut_gui_utils/src/marker.rs:136:17
+    |
+136 |         layout: Layout<'b>,
+    |                 ^^^^^^---- help: remove the unnecessary generics
+    |                 |
+    |                 expected 0 lifetime arguments
+    |
+note: struct defined here, with 0 lifetime parameters
+   --> /home/jacob/.cargo/git/checkouts/iced-3e930cb38a75fe30/1778a67/core/src/layout.rs:13:12
+    |
+ 13 | pub struct Layout {
+    |            ^^^^^^
+
+error[E0277]: the trait bound `FullButton<'a, Message, Theme, Renderer>: Meta` is not satisfied
+   --> peanut_gui_utils/src/custom_widgets/full_button.rs:153:9
+    |
+153 |     for FullButton<'a, Message, Theme, Renderer>
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+    |
+help: the trait `iced::advanced::widget::Meta` is not implemented for `FullButton<'a, Message, Theme, Renderer>`
+   --> peanut_gui_utils/src/custom_widgets/full_button.rs:15:1
+    |
+ 15 | pub struct FullButton<'a, Message, Theme = iced::Theme, Renderer = iced::Renderer>
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: the following other types implement trait `iced::advanced::widget::Meta`:
+              &mut T
+              &str
+              Checkbox<'_, Message, Theme, Renderer>
+              ComboBox<'_, T, Message, Theme>
+              Container<'_, W, Theme>
+              Explain<W>
+              Grid<W>
+              Hover<W, V>
+            and 41 others
+note: required by a bound in `iced::advanced::Widget`
+   --> /home/jacob/.cargo/git/checkouts/iced-3e930cb38a75fe30/1778a67/core/src/widget.rs:40:45
+    |
+ 40 | pub trait Widget<Message, Theme, Renderer>: Meta {
+    |                                             ^^^^ required by this bound in `Widget`
+    = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-6948598111248346345.txt'
+    = note: consider using `--verbose` to print the full type name to the console
+
+error[E0050]: method `container` has 3 parameters but the declaration in trait `iced::advanced::widget::Operation::container` has 4
+  --> peanut_gui_utils/src/custom_widgets/probe.rs:75:18
+   |
+75 |     fn container(&mut self, _id: Option<&Id>, _bounds: Rectangle) {}
+   |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected 4 parameters, found 3
+   |
+   = note: `container` from trait: `fn(&mut Self, Option<&iced::widget::Id>, iced::Rectangle, &iced::Rectangle)`
+help: add the missing parameter from the trait
+   |
+75 |     fn container(&mut self, _id: Option<&Id>, _bounds: Rectangle, _viewport: &iced::Rectangle) {}
+   |                                                                 +++++++++++++++++++++++++++++
+
+error[E0050]: method `operate` has 5 parameters but the declaration in trait `iced::advanced::Widget::operate` has 6
+   --> peanut_gui_utils/src/custom_widgets/probe.rs:146:9
+    |
+146 | /         &mut self,
+147 | |         tree: &mut Tree,
+148 | |         layout: Layout<'_>,
+149 | |         renderer: &Renderer,
+150 | |         operation: &mut dyn Operation,
+    | |_____________________________________^ expected 6 parameters, found 5
+    |
+    = note: `operate` from trait: `fn(&mut Self, &mut Tree, iced::advanced::Layout, &iced::Rectangle, &Renderer, &mut dyn iced::advanced::widget::Operation)`
+help: add the missing parameter from the trait
+    |
+150 |         operation: &mut dyn Operation, _operation: &mut dyn iced::advanced::widget::Operation,
+    |                                      ++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+error[E0050]: method `overlay` has 6 parameters but the declaration in trait `iced::advanced::Widget::overlay` has 7
+   --> peanut_gui_utils/src/custom_widgets/probe.rs:228:9
+    |
+228 | /         &'b mut self,
+229 | |         tree: &'b mut Tree,
+230 | |         layout: Layout<'b>,
+231 | |         renderer: &Renderer,
+232 | |         viewport: &Rectangle,
+233 | |         translation: Vector,
+    | |___________________________^ expected 7 parameters, found 6
+    |
+    = note: `overlay` from trait: `fn(&'a mut Self, &'a mut Tree, iced::advanced::Layout, &Renderer, &iced::Rectangle, iced::Vector, iced::Size) -> Vec<iced::advanced::overlay::Element<'a, Message, Theme, Renderer>>`
+help: add the missing parameter from the trait
+    |
+233 |         translation: Vector, _window: iced::Size,
+    |                            +++++++++++++++++++++
+
+error[E0277]: the trait bound `Probe<'a, Message, Theme, Renderer>: iced::advanced::widget::Meta` is not satisfied
+  --> peanut_gui_utils/src/custom_widgets/probe.rs:91:9
+   |
+91 |     for Probe<'a, Message, Theme, Renderer>
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `iced::advanced::widget::Meta` is not implemented for `Probe<'a, Message, Theme, Renderer>`
+  --> peanut_gui_utils/src/custom_widgets/probe.rs:34:1
+   |
+34 | struct Probe<'a, Message, Theme, Renderer> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: the following other types implement trait `iced::advanced::widget::Meta`:
+             &mut T
+             &str
+             Checkbox<'_, Message, Theme, Renderer>
+             ComboBox<'_, T, Message, Theme>
+             Container<'_, W, Theme>
+             Explain<W>
+             Grid<W>
+             Hover<W, V>
+           and 41 others
+note: required by a bound in `iced::advanced::Widget`
+  --> /home/jacob/.cargo/git/checkouts/iced-3e930cb38a75fe30/1778a67/core/src/widget.rs:40:45
+   |
+40 | pub trait Widget<Message, Theme, Renderer>: Meta {
+   |                                             ^^^^ required by this bound in `Widget`
+
+error[E0050]: method `overlay` has 6 parameters but the declaration in trait `iced::advanced::Widget::overlay` has 7
+   --> peanut_gui_utils/src/custom_widgets/virtualized_scrollable.rs:718:9
+    |
+718 | /         &'b mut self,
+719 | |         tree: &'b mut Tree,
+720 | |         layout: Layout<'b>,
+721 | |         renderer: &Renderer,
+722 | |         viewport: &Rectangle,
+723 | |         translation: iced::Vector,
+    | |_________________________________^ expected 7 parameters, found 6
+    |
+    = note: `overlay` from trait: `fn(&'a mut Self, &'a mut Tree, iced::advanced::Layout, &Renderer, &iced::Rectangle, iced::Vector, iced::Size) -> Vec<iced::advanced::overlay::Element<'a, Message, Theme, Renderer>>`
+help: add the missing parameter from the trait
+    |
+723 |         translation: iced::Vector, _window: iced::Size,
+    |                                  +++++++++++++++++++++
+
+error[E0050]: method `operate` has 5 parameters but the declaration in trait `iced::advanced::Widget::operate` has 6
+   --> peanut_gui_utils/src/custom_widgets/virtualized_scrollable.rs:747:9
+    |
+747 | /         &mut self,
+748 | |         tree: &mut Tree,
+749 | |         layout: Layout<'_>,
+750 | |         _renderer: &Renderer,
+751 | |         operation: &mut dyn Operation,
+    | |_____________________________________^ expected 6 parameters, found 5
+    |
+    = note: `operate` from trait: `fn(&mut Self, &mut Tree, iced::advanced::Layout, &iced::Rectangle, &Renderer, &mut dyn iced::advanced::widget::Operation)`
+help: add the missing parameter from the trait
+    |
+751 |         operation: &mut dyn Operation, _operation: &mut dyn iced::advanced::widget::Operation,
+    |                                      ++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+error[E0277]: the trait bound `VirtualizedScrollable<'a, Message, Theme, Renderer>: Meta` is not satisfied
+   --> peanut_gui_utils/src/custom_widgets/virtualized_scrollable.rs:187:9
+    |
+187 |     for VirtualizedScrollable<'a, Message, Theme, Renderer>
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+    |
+help: the trait `iced::advanced::widget::Meta` is not implemented for `VirtualizedScrollable<'a, Message, Theme, Renderer>`
+   --> peanut_gui_utils/src/custom_widgets/virtualized_scrollable.rs:35:1
+    |
+ 35 | pub struct VirtualizedScrollable<'a, Message, Theme = iced::Theme, Renderer = iced::Renderer>
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: the following other types implement trait `iced::advanced::widget::Meta`:
+              &mut T
+              &str
+              Checkbox<'_, Message, Theme, Renderer>
+              ComboBox<'_, T, Message, Theme>
+              Container<'_, W, Theme>
+              Explain<W>
+              Grid<W>
+              Hover<W, V>
+            and 41 others
+note: required by a bound in `iced::advanced::Widget`
+   --> /home/jacob/.cargo/git/checkouts/iced-3e930cb38a75fe30/1778a67/core/src/widget.rs:40:45
+    |
+ 40 | pub trait Widget<Message, Theme, Renderer>: Meta {
+    |                                             ^^^^ required by this bound in `Widget`
+    = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-272204291511188325.txt'
+    = note: consider using `--verbose` to print the full type name to the console
+
+error[E0050]: method `snap_to` has 2 parameters but the declaration in trait `iced::advanced::widget::operation::Scrollable::snap_to` has 5
+   --> peanut_gui_utils/src/custom_widgets/virtualized_scrollable.rs:765:24
+    |
+765 | ...p_to(&mut self, offset: iced::widget::scrollable::RelativeOffset<Option<f32>>) {
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected 5 parameters, found 2
+    |
+    = note: `snap_to` from trait: `fn(&mut Self, RelativeOffset<Option<f32>>, iced::widget::operation::Animation, iced::Rectangle, iced::Size)`
+help: add the missing parameters from the trait
+    |
+765 |             fn snap_to(&mut self, offset: iced::widget::scrollable::RelativeOffset<Option<f32>>, animation: iced::widget::operation::Animation, bounds: iced::Rectangle, content: iced::Size) {
+    |                                                                                                +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+error[E0050]: method `scroll_to` has 2 parameters but the declaration in trait `iced::advanced::widget::operation::Scrollable::scroll_to` has 5
+   --> peanut_gui_utils/src/custom_widgets/virtualized_scrollable.rs:771:26
+    |
+771 | ...l_to(&mut self, offset: iced::widget::scrollable::AbsoluteOffset<Option<f32>>) {
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected 5 parameters, found 2
+    |
+    = note: `scroll_to` from trait: `fn(&mut Self, AbsoluteOffset<Option<f32>>, iced::widget::operation::Animation, iced::Rectangle, iced::Size)`
+help: add the missing parameters from the trait
+    |
+771 |             fn scroll_to(&mut self, offset: iced::widget::scrollable::AbsoluteOffset<Option<f32>>, animation: iced::widget::operation::Animation, bounds: iced::Rectangle, content: iced::Size) {
+    |                                                                                                  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+error[E0050]: method `scroll_by` has 4 parameters but the declaration in trait `iced::advanced::widget::operation::Scrollable::scroll_by` has 5
+   --> peanut_gui_utils/src/custom_widgets/virtualized_scrollable.rs:778:17
+    |
+778 | /                 &mut self,
+779 | |                 offset: iced::widget::scrollable::AbsoluteOffset,
+780 | |                 _bounds: Rectangle,
+781 | |                 _content_bounds: Rectangle,
+    | |__________________________________________^ expected 5 parameters, found 4
+    |
+    = note: `scroll_by` from trait: `fn(&mut Self, AbsoluteOffset, iced::widget::operation::Animation, iced::Rectangle, iced::Size)`
+help: add the missing parameter from the trait
+    |
+781 |                 _content_bounds: Rectangle, content: iced::Size,
+    |                                           +++++++++++++++++++++
+
+error[E0277]: the trait bound `Element<'a, Message, Theme, _>: From<_>` is not satisfied
+  --> peanut_gui_utils/src/styler/button.rs:62:19
+   |
+62 | impl<'a, Message> AbstractWidget<'a, Button<'a, Message>>
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `From<iced::widget::Button<'a, Message>>` is not implemented for `Element<'a, Message, Theme, Renderer<_, _>>`
+   = help: `Element<'_, Message, Theme, Renderer<_, _>>` implements trait `From<T>`:
+             From<AbstractButton<'_, Message, FullButton<'_, Message>>>
+             From<AbstractButton<'_, Message, _>>
+             From<AbstractContainer<'_, Message>>
+             From<AbstractNotification<'_, Message>>
+             From<AbstractProgressBar<'_, Message>>
+             From<AbstractRule<'_, Message>>
+             From<AbstractScrollable<'_, _, _>>
+             From<AbstractScrollable<'_, _, _>>
+           and 5 others
+   = note: required for `iced::widget::Button<'a, Message>` to implement `Into<Element<'a, Message, Theme, Renderer<_, _>>>`
+note: required by a bound in `AbstractWidget`
+  --> peanut_gui_utils/src/styler.rs:41:8
+   |
+39 | pub trait AbstractWidget<'a, T>
+40 | where
+41 |     T: Into<Element<'a, Self::Message>>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `AbstractWidget`
+   = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-13035073534007584662.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+
+error[E0277]: the trait bound `Element<'a, Message, Theme, _>: From<_>` is not satisfied
+  --> peanut_gui_utils/src/styler/container.rs:39:19
+   |
+39 | impl<'a, Message> AbstractWidget<'a, Container<'a, Message>> for AbstractContainer<'a, Mes...
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `From<Container<'a, Message>>` is not implemented for `Element<'a, Message, Theme, Renderer<_, _>>`
+   = help: `Element<'_, Message, Theme, Renderer<_, _>>` implements trait `From<T>`:
+             From<AbstractButton<'_, Message, FullButton<'_, Message>>>
+             From<AbstractButton<'_, Message, _>>
+             From<AbstractContainer<'_, Message>>
+             From<AbstractNotification<'_, Message>>
+             From<AbstractProgressBar<'_, Message>>
+             From<AbstractRule<'_, Message>>
+             From<AbstractScrollable<'_, _, _>>
+             From<AbstractScrollable<'_, _, _>>
+           and 5 others
+   = note: required for `Container<'a, Message>` to implement `Into<Element<'a, Message, Theme, Renderer<_, _>>>`
+note: required by a bound in `AbstractWidget`
+  --> peanut_gui_utils/src/styler.rs:41:8
+   |
+39 | pub trait AbstractWidget<'a, T>
+40 | where
+41 |     T: Into<Element<'a, Self::Message>>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `AbstractWidget`
+   = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-13035073534007584662.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+
+error[E0277]: the trait bound `Element<'a, Message, Theme, _>: From<_>` is not satisfied
+  --> peanut_gui_utils/src/styler/progress_bar.rs:32:19
+   |
+32 | impl<'a, Message> AbstractWidget<'a, ProgressBar<'a>> for AbstractProgressBar<'a, Message>
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `From<ProgressBar<'a>>` is not implemented for `Element<'a, Message, Theme, Renderer<_, _>>`
+   = help: `Element<'_, Message, Theme, Renderer<_, _>>` implements trait `From<T>`:
+             From<AbstractButton<'_, Message, FullButton<'_, Message>>>
+             From<AbstractButton<'_, Message, _>>
+             From<AbstractContainer<'_, Message>>
+             From<AbstractNotification<'_, Message>>
+             From<AbstractProgressBar<'_, Message>>
+             From<AbstractRule<'_, Message>>
+             From<AbstractScrollable<'_, _, _>>
+             From<AbstractScrollable<'_, _, _>>
+           and 5 others
+   = note: required for `ProgressBar<'a>` to implement `Into<Element<'a, Message, Theme, Renderer<_, _>>>`
+note: required by a bound in `AbstractWidget`
+  --> peanut_gui_utils/src/styler.rs:41:8
+   |
+39 | pub trait AbstractWidget<'a, T>
+40 | where
+41 |     T: Into<Element<'a, Self::Message>>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `AbstractWidget`
+   = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-13035073534007584662.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+
+error[E0277]: the trait bound `Element<'a, Message, Theme, _>: From<Rule<'a>>` is not satisfied
+  --> peanut_gui_utils/src/styler/rule.rs:33:19
+   |
+33 | impl<'a, Message> AbstractWidget<'a, Rule<'a>> for AbstractRule<'a, Message>
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `From<iced::widget::Rule<'a>>` is not implemented for `Element<'a, Message, Theme, Renderer<_, _>>`
+   = help: `Element<'_, Message, Theme, Renderer<_, _>>` implements trait `From<T>`:
+             From<AbstractButton<'_, Message, FullButton<'_, Message>>>
+             From<AbstractButton<'_, Message, _>>
+             From<AbstractContainer<'_, Message>>
+             From<AbstractNotification<'_, Message>>
+             From<AbstractProgressBar<'_, Message>>
+             From<AbstractRule<'_, Message>>
+             From<AbstractScrollable<'_, _, _>>
+             From<AbstractScrollable<'_, _, _>>
+           and 5 others
+   = note: required for `iced::widget::Rule<'a>` to implement `Into<Element<'a, Message, Theme, Renderer<_, _>>>`
+note: required by a bound in `AbstractWidget`
+  --> peanut_gui_utils/src/styler.rs:41:8
+   |
+39 | pub trait AbstractWidget<'a, T>
+40 | where
+41 |     T: Into<Element<'a, Self::Message>>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `AbstractWidget`
+   = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-13035073534007584662.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+
+error[E0277]: the trait bound `Element<'a, Message, Theme, _>: From<_>` is not satisfied
+  --> peanut_gui_utils/src/styler/scrollable.rs:51:19
+   |
+51 | impl<'a, Message> AbstractWidget<'a, Scrollable<'a, Message>>
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `From<iced::widget::Scrollable<'a, Message>>` is not implemented for `Element<'a, Message, Theme, Renderer<_, _>>`
+   = help: `Element<'_, Message, Theme, Renderer<_, _>>` implements trait `From<T>`:
+             From<AbstractButton<'_, Message, FullButton<'_, Message>>>
+             From<AbstractButton<'_, Message, _>>
+             From<AbstractContainer<'_, Message>>
+             From<AbstractNotification<'_, Message>>
+             From<AbstractProgressBar<'_, Message>>
+             From<AbstractRule<'_, Message>>
+             From<AbstractScrollable<'_, _, _>>
+             From<AbstractScrollable<'_, _, _>>
+           and 5 others
+   = note: required for `iced::widget::Scrollable<'a, Message>` to implement `Into<Element<'a, Message, Theme, Renderer<_, _>>>`
+note: required by a bound in `AbstractWidget`
+  --> peanut_gui_utils/src/styler.rs:41:8
+   |
+39 | pub trait AbstractWidget<'a, T>
+40 | where
+41 |     T: Into<Element<'a, Self::Message>>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `AbstractWidget`
+   = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-13035073534007584662.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+
+error[E0277]: the trait bound `Element<'a, Message, Theme, _>: From<_>` is not satisfied
+  --> peanut_gui_utils/src/styler/slider.rs:54:22
+   |
+54 | impl<'a, Message, T> AbstractWidget<'a, Slider<'a, T, Message>> for AbstractSlider<'a, Mes...
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `From<Slider<'a, T, Message>>` is not implemented for `Element<'a, Message, Theme, Renderer<_, _>>`
+   = help: `Element<'_, Message, Theme, Renderer<_, _>>` implements trait `From<T>`:
+             From<AbstractButton<'_, Message, FullButton<'_, Message>>>
+             From<AbstractButton<'_, Message, _>>
+             From<AbstractContainer<'_, Message>>
+             From<AbstractNotification<'_, Message>>
+             From<AbstractProgressBar<'_, Message>>
+             From<AbstractRule<'_, Message>>
+             From<AbstractScrollable<'_, _, _>>
+             From<AbstractScrollable<'_, _, _>>
+           and 5 others
+   = note: required for `Slider<'a, T, Message>` to implement `Into<Element<'a, Message, Theme, Renderer<_, _>>>`
+note: required by a bound in `AbstractWidget`
+  --> peanut_gui_utils/src/styler.rs:41:8
+   |
+39 | pub trait AbstractWidget<'a, T>
+40 | where
+41 |     T: Into<Element<'a, Self::Message>>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `AbstractWidget`
+   = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-13035073534007584662.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+
+error[E0277]: the trait bound `Element<'a, Message, Theme, _>: From<Text<'a, Theme>>` is not satisfied
+  --> peanut_gui_utils/src/styler/text.rs:62:19
+   |
+62 | impl<'a, Message> AbstractWidget<'a, Text<'a>> for AbstractText<'a, Message>
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `From<iced::advanced::widget::Text<'a, Theme>>` is not implemented for `Element<'a, Message, Theme, Renderer<_, _>>`
+   = help: `Element<'_, Message, Theme, Renderer<_, _>>` implements trait `From<T>`:
+             From<AbstractButton<'_, Message, FullButton<'_, Message>>>
+             From<AbstractButton<'_, Message, _>>
+             From<AbstractContainer<'_, Message>>
+             From<AbstractNotification<'_, Message>>
+             From<AbstractProgressBar<'_, Message>>
+             From<AbstractRule<'_, Message>>
+             From<AbstractScrollable<'_, _, _>>
+             From<AbstractScrollable<'_, _, _>>
+           and 5 others
+   = note: required for `iced::advanced::widget::Text<'a, Theme>` to implement `Into<Element<'a, Message, Theme, Renderer<_, _>>>`
+note: required by a bound in `AbstractWidget`
+  --> peanut_gui_utils/src/styler.rs:41:8
+   |
+39 | pub trait AbstractWidget<'a, T>
+40 | where
+41 |     T: Into<Element<'a, Self::Message>>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `AbstractWidget`
+   = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-13035073534007584662.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+
+error[E0277]: the trait bound `Element<'a, Message, Theme, _>: From<_>` is not satisfied
+  --> peanut_gui_utils/src/styler/text_input.rs:28:19
+   |
+28 | impl<'a, Message> AbstractWidget<'a, TextInput<'a, Message>> for AbstractTextInput<'a, Mes...
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `From<iced::widget::TextInput<'a, Message>>` is not implemented for `Element<'a, Message, Theme, Renderer<_, _>>`
+   = help: `Element<'_, Message, Theme, Renderer<_, _>>` implements trait `From<T>`:
+             From<AbstractButton<'_, Message, FullButton<'_, Message>>>
+             From<AbstractButton<'_, Message, _>>
+             From<AbstractContainer<'_, Message>>
+             From<AbstractNotification<'_, Message>>
+             From<AbstractProgressBar<'_, Message>>
+             From<AbstractRule<'_, Message>>
+             From<AbstractScrollable<'_, _, _>>
+             From<AbstractScrollable<'_, _, _>>
+           and 5 others
+   = note: required for `iced::widget::TextInput<'a, Message>` to implement `Into<Element<'a, Message, Theme, Renderer<_, _>>>`
+note: required by a bound in `AbstractWidget`
+  --> peanut_gui_utils/src/styler.rs:41:8
+   |
+39 | pub trait AbstractWidget<'a, T>
+40 | where
+41 |     T: Into<Element<'a, Self::Message>>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `AbstractWidget`
+   = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-13035073534007584662.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+
+error[E0277]: the trait bound `Renderer<Renderer, Renderer>: Program` is not satisfied
+  --> peanut_gui_utils/src/util/animating.rs:57:6
+   |
+57 | ) -> Transition<'a, Message, iced::Theme, iced::Renderer, P>
+   |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `iced::widget::transition::Program` is not implemented for `Renderer<Renderer, Renderer>`
+help: the trait `iced::widget::transition::Program` is implemented for `iced::Animation<I>`
+  --> /home/jacob/.cargo/git/checkouts/iced-3e930cb38a75fe30/1778a67/widget/src/transition.rs:27:1
+   |
+27 | / impl<I> Program for Animation<I>
+28 | | where
+29 | |     I: Float + Clone + Copy + PartialEq + 'static,
+   | |__________________________________________________^
+note: required by a bound in `Transition`
+  --> /home/jacob/.cargo/git/checkouts/iced-3e930cb38a75fe30/1778a67/widget/src/transition.rs:45:8
+   |
+43 | pub struct Transition<'a, Message, W, P>
+44 | where
+45 |     P: Program,
+   |        ^^^^^^^ required by this bound in `Transition`
+   = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-17183881990437201245.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+
+error[E0277]: the trait bound `Renderer<Renderer, Renderer>: Program` is not satisfied
+  --> peanut_gui_utils/src/util/animating.rs:72:6
+   |
+72 | ) -> Transition<'a, Message, iced::Theme, iced::Renderer, P>
+   |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `iced::widget::transition::Program` is not implemented for `Renderer<Renderer, Renderer>`
+help: the trait `iced::widget::transition::Program` is implemented for `iced::Animation<I>`
+  --> /home/jacob/.cargo/git/checkouts/iced-3e930cb38a75fe30/1778a67/widget/src/transition.rs:27:1
+   |
+27 | / impl<I> Program for Animation<I>
+28 | | where
+29 | |     I: Float + Clone + Copy + PartialEq + 'static,
+   | |__________________________________________________^
+note: required by a bound in `Transition`
+  --> /home/jacob/.cargo/git/checkouts/iced-3e930cb38a75fe30/1778a67/widget/src/transition.rs:45:8
+   |
+43 | pub struct Transition<'a, Message, W, P>
+44 | where
+45 |     P: Program,
+   |        ^^^^^^^ required by this bound in `Transition`
+   = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-17183881990437201245.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+
+error[E0277]: the trait bound `Renderer<Renderer, Renderer>: Program` is not satisfied
+   --> peanut_gui_utils/src/util/animating.rs:139:6
+    |
+139 | ) -> Transition<'a, Message, iced::Theme, iced::Renderer, Animation<bool>>
+    |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+    |
+    = help: the trait `iced::widget::transition::Program` is not implemented for `Renderer<Renderer, Renderer>`
+help: the trait `iced::widget::transition::Program` is implemented for `iced::Animation<I>`
+   --> /home/jacob/.cargo/git/checkouts/iced-3e930cb38a75fe30/1778a67/widget/src/transition.rs:27:1
+    |
+ 27 | / impl<I> Program for Animation<I>
+ 28 | | where
+ 29 | |     I: Float + Clone + Copy + PartialEq + 'static,
+    | |__________________________________________________^
+note: required by a bound in `Transition`
+   --> /home/jacob/.cargo/git/checkouts/iced-3e930cb38a75fe30/1778a67/widget/src/transition.rs:45:8
+    |
+ 43 | pub struct Transition<'a, Message, W, P>
+ 44 | where
+ 45 |     P: Program,
+    |        ^^^^^^^ required by this bound in `Transition`
+    = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-17183881990437201245.txt'
+    = note: consider using `--verbose` to print the full type name to the console
+
+error[E0050]: method `operate` has 5 parameters but the declaration in trait `iced::advanced::Widget::operate` has 6
+  --> peanut_gui_utils/src/marker.rs:82:9
+   |
+82 | /         &mut self,
+83 | |         tree: &mut Tree,
+84 | |         layout: Layout<'_>,
+85 | |         renderer: &Renderer,
+86 | |         operation: &mut dyn Operation,
+   | |_____________________________________^ expected 6 parameters, found 5
+   |
+   = note: `operate` from trait: `fn(&mut Self, &mut Tree, iced::advanced::Layout, &iced::Rectangle, &Renderer, &mut dyn iced::advanced::widget::Operation)`
+help: add the missing parameter from the trait
+   |
+86 |         operation: &mut dyn Operation, _operation: &mut dyn iced::advanced::widget::Operation,
+   |                                      ++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+error[E0050]: method `overlay` has 6 parameters but the declaration in trait `iced::advanced::Widget::overlay` has 7
+   --> peanut_gui_utils/src/marker.rs:134:9
+    |
+134 | /         &'b mut self,
+135 | |         tree: &'b mut Tree,
+136 | |         layout: Layout<'b>,
+137 | |         renderer: &Renderer,
+138 | |         viewport: &Rectangle,
+139 | |         translation: Vector,
+    | |___________________________^ expected 7 parameters, found 6
+    |
+    = note: `overlay` from trait: `fn(&'a mut Self, &'a mut Tree, iced::advanced::Layout, &Renderer, &iced::Rectangle, iced::Vector, iced::Size) -> Vec<iced::advanced::overlay::Element<'a, Message, Theme, Renderer>>`
+help: add the missing parameter from the trait
+    |
+139 |         translation: Vector, _window: iced::Size,
+    |                            +++++++++++++++++++++
+
+error[E0277]: the trait bound `Marker<'a, Message, Theme, Renderer>: Meta` is not satisfied
+  --> peanut_gui_utils/src/marker.rs:37:9
+   |
+37 |     for Marker<'a, Message, Theme, Renderer>
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `iced::advanced::widget::Meta` is not implemented for `marker::Marker<'a, Message, Theme, Renderer>`
+  --> peanut_gui_utils/src/marker.rs:31:1
+   |
+31 | struct Marker<'a, Message, Theme, Renderer> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: the following other types implement trait `iced::advanced::widget::Meta`:
+             &mut T
+             &str
+             Checkbox<'_, Message, Theme, Renderer>
+             ComboBox<'_, T, Message, Theme>
+             Container<'_, W, Theme>
+             Explain<W>
+             Grid<W>
+             Hover<W, V>
+           and 41 others
+note: required by a bound in `iced::advanced::Widget`
+  --> /home/jacob/.cargo/git/checkouts/iced-3e930cb38a75fe30/1778a67/core/src/widget.rs:40:45
+   |
+40 | pub trait Widget<Message, Theme, Renderer>: Meta {
+   |                                             ^^^^ required by this bound in `Widget`
+   = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-16038717026816552624.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+
+error[E0063]: missing field `selection` in initializer of `iced::widget::text::Style`
+  --> peanut_gui_utils/src/styler/styles.rs:77:18
+   |
+77 |         move |_| widget::text::Style {
+   |                  ^^^^^^^^^^^^^^^^^^^ missing `selection`
+
+error[E0560]: struct `iced::widget::text_input::Style` has no field named `icon`
+   --> peanut_gui_utils/src/styler/styles.rs:316:13
+    |
+316 |             icon: Color::TRANSPARENT,
+    |             ^^^^ `iced::widget::text_input::Style` does not have this field
+    |
+    = note: all struct fields are already assigned
+
+error[E0277]: the trait bound `Element<'_, _, _, _>: From<Map<_, _, M>>` is not satisfied
+  --> peanut_gui_utils/src/ui.rs:53:24
+   |
+53 |     move |state| probe(view(state).map(Wrapped::App), Wrapped::Live)
+   |                  ----- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |                  |
+   |                  required by a bound introduced by this call
+   |
+   = help: the trait `From<iced::advanced::widget::Map<iced::advanced::widget::Element<'_, M, Theme, iced_renderer::fallback::Renderer<iced_wgpu::Renderer, iced_vello_cpu::Renderer>>, fn(M) -> Wrapped<M> {Wrapped::<M>::App}, M>>` is not implemented for `iced::advanced::widget::Element<'_, _, _, _>`
+   = help: the following other types implement trait `From<T>`:
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<FullButton<'_, Message, Theme, Renderer>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<Tooltip<W, V>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<iced::widget::Opaque<W>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, FullButton<'_, Message>>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, _>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractContainer<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractNotification<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractProgressBar<'_, Message>>`
+           and 8 others
+   = note: required for `Map<Element<'_, M, Theme, Renderer<_, _>>, _, M>` to implement `Into<iced::advanced::widget::Element<'_, _, _, _>>`
+note: required by a bound in `probe`
+  --> peanut_gui_utils/src/custom_widgets/probe.rs:20:19
+   |
+19 | pub fn probe<'a, Message, Theme, Renderer>(
+20 |     content: impl Into<Element<'a, Message, Theme, Renderer>>,
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `probe`
+   = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-9188123374378247094.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+
+error[E0599]: no method named `as_widget_mut` found for struct `iced::advanced::widget::Element<'a, Message, Theme, Renderer>` in the current scope
+   --> peanut_gui_utils/src/custom_widgets/full_button.rs:189:18
+    |
+188 |             self.content
+189 |                 .as_widget_mut()
+    |                  ^^^^^^^^^^^^^ method not found in `iced::advanced::widget::Element<'a, Message, Theme, Renderer>`
+
+error[E0599]: no method named `as_widget` found for struct `iced::advanced::widget::Element<'a, Message, Theme, Renderer>` in the current scope
+   --> peanut_gui_utils/src/custom_widgets/full_button.rs:245:22
+    |
+245 |         self.content.as_widget().draw(
+    |                      ^^^^^^^^^ method not found in `iced::advanced::widget::Element<'a, Message, Theme, Renderer>`
+
+error[E0599]: no method named `children` found for struct `iced::advanced::Layout` in the current scope
+   --> peanut_gui_utils/src/custom_widgets/full_button.rs:250:20
+    |
+250 |             layout.children().next().unwrap(),
+    |                    ^^^^^^^^ method not found in `iced::advanced::Layout`
+
+error[E0599]: no method named `as_widget_mut` found for struct `iced::advanced::widget::Element<'a, Message, Theme, Renderer>` in the current scope
+   --> peanut_gui_utils/src/custom_widgets/full_button.rs:284:26
+    |
+284 |             self.content.as_widget_mut().update(
+    |                          ^^^^^^^^^^^^^ method not found in `iced::advanced::widget::Element<'a, Message, Theme, Renderer>`
+
+error[E0599]: no method named `children` found for struct `iced::advanced::Layout` in the current scope
+   --> peanut_gui_utils/src/custom_widgets/full_button.rs:287:24
+    |
+287 |                 layout.children().next().unwrap(),
+    |                        ^^^^^^^^ method not found in `iced::advanced::Layout`
+
+error[E0599]: no method named `as_widget_mut` found for struct `iced::advanced::widget::Element<'a, Message, Theme, Renderer>` in the current scope
+   --> peanut_gui_utils/src/custom_widgets/full_button.rs:362:22
+    |
+362 |         self.content.as_widget_mut().update(
+    |                      ^^^^^^^^^^^^^ method not found in `iced::advanced::widget::Element<'a, Message, Theme, Renderer>`
+
+error[E0599]: no method named `children` found for struct `iced::advanced::Layout` in the current scope
+   --> peanut_gui_utils/src/custom_widgets/full_button.rs:365:20
+    |
+365 |             layout.children().next().unwrap(),
+    |                    ^^^^^^^^ method not found in `iced::advanced::Layout`
+
+error[E0624]: associated function `new` is private
+   --> peanut_gui_utils/src/custom_widgets/full_button.rs:382:18
+    |
+382 |         Element::new(btn)
+    |                  ^^^ private associated function
+    |
+   ::: /home/jacob/.cargo/git/checkouts/iced-3e930cb38a75fe30/1778a67/core/src/widget/element.rs:22:5
+    |
+ 22 |     pub(super) fn new(widget: impl Widget<Message, Theme, Renderer> + 'a) -> Self {
+    |     ----------------------------------------------------------------------------- private associated function defined here
+
+error[E0624]: associated function `new` is private
+  --> peanut_gui_utils/src/custom_widgets/probe.rs:28:14
+   |
+28 |     Element::new(Probe {
+   |              ^^^ private associated function
+   |
+  ::: /home/jacob/.cargo/git/checkouts/iced-3e930cb38a75fe30/1778a67/core/src/widget/element.rs:22:5
+   |
+22 |     pub(super) fn new(widget: impl Widget<Message, Theme, Renderer> + 'a) -> Self {
+   |     ----------------------------------------------------------------------------- private associated function defined here
+
+error[E0599]: no method named `as_widget` found for struct `iced::advanced::widget::Element<'a, Message, Theme, Renderer>` in the current scope
+   --> peanut_gui_utils/src/custom_widgets/probe.rs:110:22
+    |
+110 |         self.content.as_widget().size()
+    |                      ^^^^^^^^^ method not found in `iced::advanced::widget::Element<'a, Message, Theme, Renderer>`
+
+error[E0599]: no method named `as_widget_mut` found for struct `iced::advanced::widget::Element<'a, Message, Theme, Renderer>` in the current scope
+   --> peanut_gui_utils/src/custom_widgets/probe.rs:120:14
+    |
+119 |         self.content
+120 |             .as_widget_mut()
+    |              ^^^^^^^^^^^^^ method not found in `iced::advanced::widget::Element<'a, Message, Theme, Renderer>`
+
+error[E0599]: no method named `as_widget` found for struct `iced::advanced::widget::Element<'a, Message, Theme, Renderer>` in the current scope
+   --> peanut_gui_utils/src/custom_widgets/probe.rs:134:22
+    |
+134 |         self.content.as_widget().draw(
+    |                      ^^^^^^^^^ method not found in `iced::advanced::widget::Element<'a, Message, Theme, Renderer>`
+
+error[E0599]: no method named `as_widget_mut` found for struct `iced::advanced::widget::Element<'a, Message, Theme, Renderer>` in the current scope
+   --> peanut_gui_utils/src/custom_widgets/probe.rs:153:14
+    |
+152 |         self.content
+153 |             .as_widget_mut()
+    |              ^^^^^^^^^^^^^ method not found in `iced::advanced::widget::Element<'a, Message, Theme, Renderer>`
+
+error[E0599]: no method named `as_widget_mut` found for struct `iced::advanced::widget::Element<'a, Message, Theme, Renderer>` in the current scope
+   --> peanut_gui_utils/src/custom_widgets/probe.rs:176:34
+    |
+176 |                     self.content.as_widget_mut().operate(
+    |                                  ^^^^^^^^^^^^^ method not found in `iced::advanced::widget::Element<'a, Message, Theme, Renderer>`
+
+error[E0599]: no method named `as_widget_mut` found for struct `iced::advanced::widget::Element<'a, Message, Theme, Renderer>` in the current scope
+   --> peanut_gui_utils/src/custom_widgets/probe.rs:199:22
+    |
+199 |         self.content.as_widget_mut().update(
+    |                      ^^^^^^^^^^^^^ method not found in `iced::advanced::widget::Element<'a, Message, Theme, Renderer>`
+
+error[E0599]: no method named `as_widget` found for struct `iced::advanced::widget::Element<'a, Message, Theme, Renderer>` in the current scope
+   --> peanut_gui_utils/src/custom_widgets/probe.rs:218:22
+    |
+218 |         self.content.as_widget().mouse_interaction(
+    |                      ^^^^^^^^^ method not found in `iced::advanced::widget::Element<'a, Message, Theme, Renderer>`
+
+error[E0599]: no method named `as_widget_mut` found for struct `iced::advanced::widget::Element<'a, Message, Theme, Renderer>` in the current scope
+   --> peanut_gui_utils/src/custom_widgets/probe.rs:235:22
+    |
+235 |         self.content.as_widget_mut().overlay(
+    |                      ^^^^^^^^^^^^^ method not found in `iced::advanced::widget::Element<'a, Message, Theme, Renderer>`
+
+error[E0599]: no method named `as_widget_mut` found for struct `iced::advanced::widget::Element<'a, Message, Theme, Renderer>` in the current scope
+   --> peanut_gui_utils/src/custom_widgets/virtualized_scrollable.rs:289:61
+    |
+289 |             let mut child_node = self.visible_elements[idx].as_widget_mut().layout(
+    |                                                             ^^^^^^^^^^^^^ method not found in `iced::advanced::widget::Element<'a, Message, Theme, Renderer>`
+
+error[E0599]: no method named `children` found for struct `iced::advanced::Layout` in the current scope
+   --> peanut_gui_utils/src/custom_widgets/virtualized_scrollable.rs:366:53
+    |
+366 |                 (start_index..end_index).zip(layout.children()).enumerate()
+    |                                                     ^^^^^^^^ method not found in `iced::advanced::Layout`
+
+error[E0599]: no method named `children` found for struct `iced::advanced::Layout` in the current scope
+   --> peanut_gui_utils/src/custom_widgets/virtualized_scrollable.rs:612:43
+    |
+612 |         let mut children_layouts = layout.children();
+    |                                           ^^^^^^^^ method not found in `iced::advanced::Layout`
+
+error[E0599]: no method named `as_widget_mut` found for struct `iced::advanced::widget::Element<'a, Message, Theme, Renderer>` in the current scope
+   --> peanut_gui_utils/src/custom_widgets/virtualized_scrollable.rs:616:48
+    |
+616 |                     self.visible_elements[idx].as_widget_mut().update(
+    |                                                ^^^^^^^^^^^^^ method not found in `iced::advanced::widget::Element<'a, Message, Theme, Renderer>`
+
+error[E0599]: no method named `children` found for struct `iced::advanced::Layout` in the current scope
+   --> peanut_gui_utils/src/custom_widgets/virtualized_scrollable.rs:693:43
+    |
+693 |         let mut children_layouts = layout.children();
+    |                                           ^^^^^^^^ method not found in `iced::advanced::Layout`
+
+error[E0599]: no method named `as_widget` found for struct `iced::advanced::widget::Element<'a, Message, Theme, Renderer>` in the current scope
+   --> peanut_gui_utils/src/custom_widgets/virtualized_scrollable.rs:699:52
+    |
+699 |                         self.visible_elements[idx].as_widget().mouse_interaction(
+    |                                                    ^^^^^^^^^ method not found in `iced::advanced::widget::Element<'a, Message, Theme, Renderer>`
+
+error[E0599]: no method named `children` found for struct `iced::advanced::Layout` in the current scope
+   --> peanut_gui_utils/src/custom_widgets/virtualized_scrollable.rs:730:54
+    |
+730 |             .zip(tree.children.iter_mut().zip(layout.children()))
+    |                                                      ^^^^^^^^ method not found in `iced::advanced::Layout`
+
+error[E0308]: mismatched types
+   --> peanut_gui_utils/src/custom_widgets/virtualized_scrollable.rs:790:13
+    |
+787 |           operation.scrollable(
+    |                     ---------- arguments to this method are incorrect
+...
+790 | /             Rectangle {
+791 | |                 x: bounds.x,
+792 | |                 y: bounds.y,
+793 | |                 width: bounds.width,
+794 | |                 height: total_content_height,
+795 | |             },
+    | |_____________^ expected `Size`, found `Rectangle`
+    |
+    = note: expected struct `iced::Size`
+               found struct `iced::Rectangle`
+note: method defined here
+   --> /home/jacob/.cargo/git/checkouts/iced-3e930cb38a75fe30/1778a67/core/src/widget/operation.rs:34:8
+    |
+ 34 |     fn scrollable(
+    |        ^^^^^^^^^^
+help: call `Into::into` on this expression to convert `iced::Rectangle` into `iced::Size`
+    |
+795 |             }.into(),
+    |              +++++++
+
+error[E0624]: associated function `new` is private
+   --> peanut_gui_utils/src/custom_widgets/virtualized_scrollable.rs:810:15
+    |
+810 |         Self::new(value)
+    |               ^^^ private associated function
+    |
+   ::: /home/jacob/.cargo/git/checkouts/iced-3e930cb38a75fe30/1778a67/core/src/widget/element.rs:22:5
+    |
+ 22 |     pub(super) fn new(widget: impl Widget<Message, Theme, Renderer> + 'a) -> Self {
+    |     ----------------------------------------------------------------------------- private associated function defined here
+
+error[E0277]: the trait bound `Element<'_, Message, Theme, _>: From<_>` is not satisfied
+  --> peanut_gui_utils/src/styler/button.rs:77:11
+   |
+77 |         b.into()
+   |           ^^^^ unsatisfied trait bound
+   |
+   = help: the trait `From<iced::widget::Button<'_, Message, iced::advanced::widget::Element<'_, Message, Theme, iced_renderer::fallback::Renderer<iced_wgpu::Renderer, iced_vello_cpu::Renderer>>>>` is not implemented for `Element<'_, Message, Theme, Renderer<_, _>>`
+   = help: the following other types implement trait `From<T>`:
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<FullButton<'_, Message, Theme, Renderer>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<Tooltip<W, V>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<iced::widget::Opaque<W>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, FullButton<'_, Message>>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, _>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractContainer<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractNotification<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractProgressBar<'_, Message>>`
+           and 8 others
+   = note: required for `Button<'_, Message, _>` to implement `Into<Element<'_, Message, Theme, Renderer<_, _>>>`
+   = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-16593785278826201466.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+
+error[E0277]: the trait bound `Element<'_, Message, Theme, _>: From<_>` is not satisfied
+  --> peanut_gui_utils/src/styler/button.rs:90:15
+   |
+90 |         value.build()
+   |               ^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `From<iced::widget::Button<'_, Message>>` is not implemented for `Element<'_, Message, Theme, Renderer<_, _>>`
+   = help: the following other types implement trait `From<T>`:
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<FullButton<'_, Message, Theme, Renderer>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<Tooltip<W, V>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<iced::widget::Opaque<W>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, FullButton<'_, Message>>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, _>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractContainer<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractNotification<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractProgressBar<'_, Message>>`
+           and 8 others
+   = note: required for `iced::widget::Button<'_, Message>` to implement `Into<Element<'_, Message, Theme, Renderer<_, _>>>`
+note: required by a bound in `AbstractWidget::build`
+  --> peanut_gui_utils/src/styler.rs:41:8
+   |
+39 | pub trait AbstractWidget<'a, T>
+40 | where
+41 |     T: Into<Element<'a, Self::Message>>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `AbstractWidget::build`
+...
+46 |     fn build(self) -> Element<'a, Self::Message>;
+   = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-11989184547871273360.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+
+error[E0277]: the trait bound `Element<'_, _, Theme, _>: From<Text<'_, Theme>>` is not satisfied
+   --> peanut_gui_utils/src/styler/button.rs:171:49
+    |
+171 |         let tw = self.text_styler.default(text).build();
+    |                                                 ^^^^^ unsatisfied trait bound
+    |
+    = help: the trait `From<iced::advanced::widget::Text<'_, Theme>>` is not implemented for `Element<'_, _, Theme, Renderer<Renderer, _>>`
+    = help: the following other types implement trait `From<T>`:
+              `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<FullButton<'_, Message, Theme, Renderer>>`
+              `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<Tooltip<W, V>>`
+              `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<iced::widget::Opaque<W>>`
+              `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, FullButton<'_, Message>>>`
+              `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, _>>`
+              `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractContainer<'_, Message>>`
+              `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractNotification<'_, Message>>`
+              `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractProgressBar<'_, Message>>`
+            and 8 others
+    = note: required for `iced::advanced::widget::Text<'_, Theme>` to implement `Into<Element<'_, _, Theme, Renderer<_, _>>>`
+note: required by a bound in `AbstractWidget::build`
+   --> peanut_gui_utils/src/styler.rs:41:8
+    |
+ 39 | pub trait AbstractWidget<'a, T>
+ 40 | where
+ 41 |     T: Into<Element<'a, Self::Message>>,
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `AbstractWidget::build`
+...
+ 46 |     fn build(self) -> Element<'a, Self::Message>;
+    = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-13248500275831764378.txt'
+    = note: consider using `--verbose` to print the full type name to the console
+
+error[E0277]: the trait bound `Element<'_, _, Theme, _>: From<Text<'_, Theme>>` is not satisfied
+   --> peanut_gui_utils/src/styler/button.rs:183:49
+    |
+183 |         let tw = self.text_styler.default(text).build();
+    |                                                 ^^^^^ unsatisfied trait bound
+    |
+    = help: the trait `From<iced::advanced::widget::Text<'_, Theme>>` is not implemented for `Element<'_, _, Theme, Renderer<Renderer, _>>`
+    = help: the following other types implement trait `From<T>`:
+              `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<FullButton<'_, Message, Theme, Renderer>>`
+              `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<Tooltip<W, V>>`
+              `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<iced::widget::Opaque<W>>`
+              `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, FullButton<'_, Message>>>`
+              `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, _>>`
+              `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractContainer<'_, Message>>`
+              `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractNotification<'_, Message>>`
+              `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractProgressBar<'_, Message>>`
+            and 8 others
+    = note: required for `iced::advanced::widget::Text<'_, Theme>` to implement `Into<Element<'_, _, Theme, Renderer<_, _>>>`
+note: required by a bound in `AbstractWidget::build`
+   --> peanut_gui_utils/src/styler.rs:41:8
+    |
+ 39 | pub trait AbstractWidget<'a, T>
+ 40 | where
+ 41 |     T: Into<Element<'a, Self::Message>>,
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `AbstractWidget::build`
+...
+ 46 |     fn build(self) -> Element<'a, Self::Message>;
+    = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-13248500275831764378.txt'
+    = note: consider using `--verbose` to print the full type name to the console
+
+error[E0308]: mismatched types
+  --> peanut_gui_utils/src/styler/container.rs:50:17
+   |
+39 | impl<'a, Message> AbstractWidget<'a, Container<'a, Message>> for AbstractContainer<'a, Mes...
+   |          ------- expected this type parameter
+...
+50 |             map(c).into()
+   |             --- ^ expected `Container<'_, Message>`, found `Container<'_, _>`
+   |             |
+   |             arguments to this function are incorrect
+   |
+   = note: expected struct `Container<'a, Message>`
+              found struct `Container<'_, iced::...erer>>>`
+note: implementation defined here
+  --> library/alloc/src/boxed.rs:2391:0
+   = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-6812317967341238561.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+
+error[E0277]: the trait bound `Element<'_, Message, Theme, _>: From<_>` is not satisfied
+  --> peanut_gui_utils/src/styler/container.rs:50:20
+   |
+50 |             map(c).into()
+   |                    ^^^^ unsatisfied trait bound
+   |
+   = help: the trait `From<Container<'a, Message>>` is not implemented for `Element<'_, Message, Theme, Renderer<_, _>>`
+   = help: the following other types implement trait `From<T>`:
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<FullButton<'_, Message, Theme, Renderer>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<Tooltip<W, V>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<iced::widget::Opaque<W>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, FullButton<'_, Message>>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, _>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractContainer<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractNotification<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractProgressBar<'_, Message>>`
+           and 8 others
+   = note: required for `Container<'a, Message>` to implement `Into<Element<'_, Message, Theme, Renderer<_, _>>>`
+   = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-9758222814478143897.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+
+error[E0277]: the trait bound `Element<'_, Message, Theme, _>: From<_>` is not satisfied
+  --> peanut_gui_utils/src/styler/container.rs:52:15
+   |
+52 |             c.into()
+   |               ^^^^ unsatisfied trait bound
+   |
+   = help: the trait `From<Container<'_, iced::advanced::widget::Element<'_, Message, Theme, iced_renderer::fallback::Renderer<iced_wgpu::Renderer, iced_vello_cpu::Renderer>>>>` is not implemented for `Element<'_, Message, Theme, Renderer<_, _>>`
+   = help: the following other types implement trait `From<T>`:
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<FullButton<'_, Message, Theme, Renderer>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<Tooltip<W, V>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<iced::widget::Opaque<W>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, FullButton<'_, Message>>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, _>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractContainer<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractNotification<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractProgressBar<'_, Message>>`
+           and 8 others
+   = note: required for `Container<'_, Element<'_, Message, Theme, _>>` to implement `Into<Element<'_, Message, Theme, Renderer<_, _>>>`
+   = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-14820726591259193998.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+
+error[E0277]: the trait bound `Element<'_, Message, Theme, _>: From<_>` is not satisfied
+  --> peanut_gui_utils/src/styler/container.rs:69:15
+   |
+69 |         value.build()
+   |               ^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `From<Container<'_, Message>>` is not implemented for `Element<'_, Message, Theme, Renderer<_, _>>`
+   = help: the following other types implement trait `From<T>`:
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<FullButton<'_, Message, Theme, Renderer>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<Tooltip<W, V>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<iced::widget::Opaque<W>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, FullButton<'_, Message>>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, _>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractContainer<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractNotification<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractProgressBar<'_, Message>>`
+           and 8 others
+   = note: required for `Container<'_, Message>` to implement `Into<Element<'_, Message, Theme, Renderer<_, _>>>`
+note: required by a bound in `AbstractWidget::build`
+  --> peanut_gui_utils/src/styler.rs:41:8
+   |
+39 | pub trait AbstractWidget<'a, T>
+40 | where
+41 |     T: Into<Element<'a, Self::Message>>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `AbstractWidget::build`
+...
+46 |     fn build(self) -> Element<'a, Self::Message>;
+   = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-11989184547871273360.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+
+error[E0308]: mismatched types
+   --> peanut_gui_utils/src/styler/container.rs:147:19
+    |
+143 |     pub fn blank<'a, Message>(
+    |                      ------- expected type parameter
+144 |         &self,
+145 |         content: impl Into<Element<'a, Message>>,
+    |                  ------------------------------- found type parameter
+146 |     ) -> Container<'a, Message> {
+147 |         container(content)
+    |         --------- ^^^^^^^ expected type parameter `Message`, found type parameter `impl Into<Element<'a, Message>>`
+    |         |
+    |         arguments to this function are incorrect
+    |
+    = note: expected type parameter `Message`
+               found type parameter `impl Into<Element<'a, Message>>`
+    = note: a type parameter was expected, but a different one was found; you might be missing a type parameter or trait bound
+    = note: for more information, visit https://doc.rust-lang.org/book/ch10-02-traits.html#traits-as-parameters
+help: the return type of this call is `impl Into<Element<'a, Message>>` due to the type of the argument passed
+   --> peanut_gui_utils/src/styler/container.rs:147:9
+    |
+147 |         container(content)
+    |         ^^^^^^^^^^-------^
+    |                   |
+    |                   this argument influences the return type of `container`
+note: function defined here
+   --> /home/jacob/.cargo/git/checkouts/iced-3e930cb38a75fe30/1778a67/widget/src/helpers.rs:240:8
+    |
+240 | pub fn container<'a, W, Theme>(content: W) -> Container<'a, W, Theme>
+    |        ^^^^^^^^^
+
+error[E0277]: the trait bound `Element<'_, Message, Theme, _>: From<_>` is not satisfied
+  --> peanut_gui_utils/src/styler/notification.rs:57:14
+   |
+57 |             .map(move |n| n.width(self.style.notification_width))
+   |              ^^^ unsatisfied trait bound
+   |
+   = help: the trait `From<Container<'_, Message>>` is not implemented for `Element<'_, Message, Theme, Renderer<_, _>>`
+   = help: the following other types implement trait `From<T>`:
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<FullButton<'_, Message, Theme, Renderer>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<Tooltip<W, V>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<iced::widget::Opaque<W>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, FullButton<'_, Message>>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, _>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractContainer<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractNotification<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractProgressBar<'_, Message>>`
+           and 8 others
+   = note: required for `Container<'_, Message>` to implement `Into<Element<'_, Message, Theme, Renderer<_, _>>>`
+note: required by a bound in `AbstractWidget::map`
+  --> peanut_gui_utils/src/styler.rs:41:8
+   |
+39 | pub trait AbstractWidget<'a, T>
+40 | where
+41 |     T: Into<Element<'a, Self::Message>>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `AbstractWidget::map`
+...
+47 |     fn map(self, map: impl FnOnce(T) -> T + 'a) -> Self;
+   = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-11989184547871273360.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+
+error[E0277]: the trait bound `Element<'_, Message, Theme, _>: From<_>` is not satisfied
+  --> peanut_gui_utils/src/styler/notification.rs:58:14
+   |
+58 |             .build();
+   |              ^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `From<Container<'_, Message>>` is not implemented for `Element<'_, Message, Theme, Renderer<_, _>>`
+   = help: the following other types implement trait `From<T>`:
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<FullButton<'_, Message, Theme, Renderer>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<Tooltip<W, V>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<iced::widget::Opaque<W>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, FullButton<'_, Message>>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, _>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractContainer<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractNotification<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractProgressBar<'_, Message>>`
+           and 8 others
+   = note: required for `Container<'_, Message>` to implement `Into<Element<'_, Message, Theme, Renderer<_, _>>>`
+note: required by a bound in `AbstractWidget::build`
+  --> peanut_gui_utils/src/styler.rs:41:8
+   |
+39 | pub trait AbstractWidget<'a, T>
+40 | where
+41 |     T: Into<Element<'a, Self::Message>>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `AbstractWidget::build`
+...
+46 |     fn build(self) -> Element<'a, Self::Message>;
+   = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-14309481873433058369.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+
+error[E0308]: `if` and `else` have incompatible types
+  --> peanut_gui_utils/src/styler/notification.rs:62:13
+   |
+59 |           let e = if let Some(hover_content) = self.hover_content {
+   |  _________________-
+60 | |             hover(base, hover_content)
+   | |             -------------------------- expected because of this
+61 | |         } else {
+62 | |             base
+   | |             ^^^^ expected `Hover<Element<'_, Message, Theme, _>, _>`, found `Element<'_, Message, Theme, _>`
+63 | |         };
+   | |_________- `if` and `else` have incompatible types
+   |
+   = note: expected struct `Hover<Element<'_, _, _, _>, iced::...rer>>>`
+              found struct `Element<'_, _, _, _>`
+   = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-3447398529160122902.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+
+error[E0277]: the trait bound `AbstractText<'_, _>: iced::advanced::Widget<_, _, _>` is not satisfied
+   --> peanut_gui_utils/src/styler/notification.rs:122:31
+    |
+122 |         let content = column![text, bar];
+    |                       --------^^^^------
+    |                       |       |
+    |                       |       unsatisfied trait bound
+    |                       required by a bound introduced by this call
+    |
+help: the trait `iced::advanced::Widget<_, _, _>` is not implemented for `AbstractText<'_, _>`
+   --> peanut_gui_utils/src/styler/text.rs:17:1
+    |
+ 17 | pub struct AbstractText<'a, Message> {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: the following other types implement trait `iced::advanced::Widget<Message, Theme, Renderer>`:
+              `&mut T` implements `iced::advanced::Widget<Message, Theme, Renderer>`
+              `&str` implements `iced::advanced::Widget<Message, Theme, Renderer>`
+              `Checkbox<'_, Message, Theme, Renderer>` implements `iced::advanced::Widget<Message, Theme, Renderer>`
+              `ComboBox<'_, T, Message, Theme>` implements `iced::advanced::Widget<Message, Theme, Renderer>`
+              `Container<'_, W, Theme>` implements `iced::advanced::Widget<Message, Theme, Renderer>`
+              `Explain<W>` implements `iced::advanced::Widget<Message, Theme, Renderer>`
+              `FullButton<'a, Message, Theme, Renderer>` implements `iced::advanced::Widget<Message, Theme, Renderer>`
+              `Grid<W>` implements `iced::advanced::Widget<Message, Theme, Renderer>`
+            and 43 others
+
+error[E0277]: the trait bound `AbstractProgressBar<'_, _>: iced::advanced::Widget<_, _, _>` is not satisfied
+   --> peanut_gui_utils/src/styler/notification.rs:122:37
+    |
+122 |         let content = column![text, bar];
+    |                       --------------^^^-
+    |                       |             |
+    |                       |             unsatisfied trait bound
+    |                       required by a bound introduced by this call
+    |
+help: the trait `iced::advanced::Widget<_, _, _>` is not implemented for `AbstractProgressBar<'_, _>`
+   --> peanut_gui_utils/src/styler/progress_bar.rs:14:1
+    |
+ 14 | pub struct AbstractProgressBar<'a, Message> {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: the following other types implement trait `iced::advanced::Widget<Message, Theme, Renderer>`:
+              `&mut T` implements `iced::advanced::Widget<Message, Theme, Renderer>`
+              `&str` implements `iced::advanced::Widget<Message, Theme, Renderer>`
+              `Checkbox<'_, Message, Theme, Renderer>` implements `iced::advanced::Widget<Message, Theme, Renderer>`
+              `ComboBox<'_, T, Message, Theme>` implements `iced::advanced::Widget<Message, Theme, Renderer>`
+              `Container<'_, W, Theme>` implements `iced::advanced::Widget<Message, Theme, Renderer>`
+              `Explain<W>` implements `iced::advanced::Widget<Message, Theme, Renderer>`
+              `FullButton<'a, Message, Theme, Renderer>` implements `iced::advanced::Widget<Message, Theme, Renderer>`
+              `Grid<W>` implements `iced::advanced::Widget<Message, Theme, Renderer>`
+            and 43 others
+
+error[E0277]: the trait bound `Element<'_, _, Theme, Renderer<_, _>>: From<_>` is not satisfied
+   --> peanut_gui_utils/src/styler/notification.rs:123:21
+    |
+123 |         self.custom(content)
+    |              ------ ^^^^^^^ unsatisfied trait bound
+    |              |
+    |              required by a bound introduced by this call
+    |
+    = help: the trait `From<iced::widget::Column<iced::advanced::widget::Element<'_, _, _, _>>>` is not implemented for `Element<'_, _, Theme, Renderer<Renderer, _>>`
+    = help: the following other types implement trait `From<T>`:
+              `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<FullButton<'_, Message, Theme, Renderer>>`
+              `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<Tooltip<W, V>>`
+              `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<iced::widget::Opaque<W>>`
+              `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, FullButton<'_, Message>>>`
+              `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, _>>`
+              `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractContainer<'_, Message>>`
+              `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractNotification<'_, Message>>`
+              `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractProgressBar<'_, Message>>`
+            and 8 others
+    = note: required for `Column<Element<'_, _, _, _>>` to implement `Into<Element<'_, _, Theme, Renderer<_, _>>>`
+note: required by a bound in `NotificationStyler::<'s>::custom`
+   --> peanut_gui_utils/src/styler/notification.rs:107:23
+    |
+ 89 | impl<'s> NotificationStyler<'s> {
+...
+105 |     pub fn custom<'a, Message: Clone + 'a>(
+106 |         &self,
+107 |         content: impl Into<Element<'a, Message>>,
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `NotificationStyler::<'s>::custom`
+    = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-15037302745284242607.txt'
+    = note: consider using `--verbose` to print the full type name to the console
+
+error[E0277]: the trait bound `AbstractText<'_, _>: iced::advanced::Widget<_, _, _>` is not satisfied
+   --> peanut_gui_utils/src/styler/notification.rs:134:31
+    |
+134 |         let content = column![text, bar, buttons.into()];
+    |                       --------^^^^----------------------
+    |                       |       |
+    |                       |       unsatisfied trait bound
+    |                       required by a bound introduced by this call
+    |
+help: the trait `iced::advanced::Widget<_, _, _>` is not implemented for `AbstractText<'_, _>`
+   --> peanut_gui_utils/src/styler/text.rs:17:1
+    |
+ 17 | pub struct AbstractText<'a, Message> {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: the following other types implement trait `iced::advanced::Widget<Message, Theme, Renderer>`:
+              `&mut T` implements `iced::advanced::Widget<Message, Theme, Renderer>`
+              `&str` implements `iced::advanced::Widget<Message, Theme, Renderer>`
+              `Checkbox<'_, Message, Theme, Renderer>` implements `iced::advanced::Widget<Message, Theme, Renderer>`
+              `ComboBox<'_, T, Message, Theme>` implements `iced::advanced::Widget<Message, Theme, Renderer>`
+              `Container<'_, W, Theme>` implements `iced::advanced::Widget<Message, Theme, Renderer>`
+              `Explain<W>` implements `iced::advanced::Widget<Message, Theme, Renderer>`
+              `FullButton<'a, Message, Theme, Renderer>` implements `iced::advanced::Widget<Message, Theme, Renderer>`
+              `Grid<W>` implements `iced::advanced::Widget<Message, Theme, Renderer>`
+            and 43 others
+
+error[E0277]: the trait bound `AbstractProgressBar<'_, _>: iced::advanced::Widget<_, _, _>` is not satisfied
+   --> peanut_gui_utils/src/styler/notification.rs:134:37
+    |
+134 |         let content = column![text, bar, buttons.into()];
+    |                       --------------^^^-----------------
+    |                       |             |
+    |                       |             unsatisfied trait bound
+    |                       required by a bound introduced by this call
+    |
+help: the trait `iced::advanced::Widget<_, _, _>` is not implemented for `AbstractProgressBar<'_, _>`
+   --> peanut_gui_utils/src/styler/progress_bar.rs:14:1
+    |
+ 14 | pub struct AbstractProgressBar<'a, Message> {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: the following other types implement trait `iced::advanced::Widget<Message, Theme, Renderer>`:
+              `&mut T` implements `iced::advanced::Widget<Message, Theme, Renderer>`
+              `&str` implements `iced::advanced::Widget<Message, Theme, Renderer>`
+              `Checkbox<'_, Message, Theme, Renderer>` implements `iced::advanced::Widget<Message, Theme, Renderer>`
+              `ComboBox<'_, T, Message, Theme>` implements `iced::advanced::Widget<Message, Theme, Renderer>`
+              `Container<'_, W, Theme>` implements `iced::advanced::Widget<Message, Theme, Renderer>`
+              `Explain<W>` implements `iced::advanced::Widget<Message, Theme, Renderer>`
+              `FullButton<'a, Message, Theme, Renderer>` implements `iced::advanced::Widget<Message, Theme, Renderer>`
+              `Grid<W>` implements `iced::advanced::Widget<Message, Theme, Renderer>`
+            and 43 others
+
+error[E0277]: the trait bound `Element<'_, _, Theme, Renderer<_, _>>: From<_>` is not satisfied
+   --> peanut_gui_utils/src/styler/notification.rs:135:21
+    |
+135 |         self.custom(content)
+    |              ------ ^^^^^^^ unsatisfied trait bound
+    |              |
+    |              required by a bound introduced by this call
+    |
+    = help: the trait `From<iced::widget::Column<iced::advanced::widget::Element<'_, Message, Theme, iced_renderer::fallback::Renderer<iced_wgpu::Renderer, iced_vello_cpu::Renderer>>>>` is not implemented for `Element<'_, _, Theme, Renderer<Renderer, _>>`
+    = help: the following other types implement trait `From<T>`:
+              `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<FullButton<'_, Message, Theme, Renderer>>`
+              `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<Tooltip<W, V>>`
+              `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<iced::widget::Opaque<W>>`
+              `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, FullButton<'_, Message>>>`
+              `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, _>>`
+              `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractContainer<'_, Message>>`
+              `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractNotification<'_, Message>>`
+              `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractProgressBar<'_, Message>>`
+            and 8 others
+    = note: required for `Column<Element<'_, Message, Theme, _>>` to implement `Into<Element<'_, _, Theme, Renderer<_, _>>>`
+note: required by a bound in `NotificationStyler::<'s>::custom`
+   --> peanut_gui_utils/src/styler/notification.rs:107:23
+    |
+ 89 | impl<'s> NotificationStyler<'s> {
+...
+105 |     pub fn custom<'a, Message: Clone + 'a>(
+106 |         &self,
+107 |         content: impl Into<Element<'a, Message>>,
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `NotificationStyler::<'s>::custom`
+    = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-15971518217399318521.txt'
+    = note: consider using `--verbose` to print the full type name to the console
+
+error[E0277]: the trait bound `Element<'_, Message, Theme, _>: From<_>` is not satisfied
+  --> peanut_gui_utils/src/styler/progress_bar.rs:41:22
+   |
+41 |             map(bar).into()
+   |                      ^^^^ unsatisfied trait bound
+   |
+   = help: the trait `From<ProgressBar<'a>>` is not implemented for `Element<'_, Message, Theme, Renderer<_, _>>`
+   = help: the following other types implement trait `From<T>`:
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<FullButton<'_, Message, Theme, Renderer>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<Tooltip<W, V>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<iced::widget::Opaque<W>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, FullButton<'_, Message>>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, _>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractContainer<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractNotification<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractProgressBar<'_, Message>>`
+           and 8 others
+   = note: required for `ProgressBar<'a>` to implement `Into<Element<'_, Message, Theme, Renderer<_, _>>>`
+   = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-12753715609565120020.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+
+error[E0277]: the trait bound `Element<'_, Message, Theme, _>: From<_>` is not satisfied
+  --> peanut_gui_utils/src/styler/progress_bar.rs:43:17
+   |
+43 |             bar.into()
+   |                 ^^^^ unsatisfied trait bound
+   |
+   = help: the trait `From<ProgressBar<'_>>` is not implemented for `Element<'_, Message, Theme, Renderer<_, _>>`
+   = help: the following other types implement trait `From<T>`:
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<FullButton<'_, Message, Theme, Renderer>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<Tooltip<W, V>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<iced::widget::Opaque<W>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, FullButton<'_, Message>>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, _>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractContainer<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractNotification<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractProgressBar<'_, Message>>`
+           and 8 others
+   = note: required for `ProgressBar<'_>` to implement `Into<Element<'_, Message, Theme, Renderer<_, _>>>`
+   = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-1883257075085204077.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+
+error[E0277]: the trait bound `Element<'_, Message, Theme, _>: From<_>` is not satisfied
+  --> peanut_gui_utils/src/styler/progress_bar.rs:57:15
+   |
+57 |         value.build()
+   |               ^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `From<ProgressBar<'_>>` is not implemented for `Element<'_, Message, Theme, Renderer<_, _>>`
+   = help: the following other types implement trait `From<T>`:
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<FullButton<'_, Message, Theme, Renderer>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<Tooltip<W, V>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<iced::widget::Opaque<W>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, FullButton<'_, Message>>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, _>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractContainer<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractNotification<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractProgressBar<'_, Message>>`
+           and 8 others
+   = note: required for `ProgressBar<'_>` to implement `Into<Element<'_, Message, Theme, Renderer<_, _>>>`
+note: required by a bound in `AbstractWidget::build`
+  --> peanut_gui_utils/src/styler.rs:41:8
+   |
+39 | pub trait AbstractWidget<'a, T>
+40 | where
+41 |     T: Into<Element<'a, Self::Message>>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `AbstractWidget::build`
+...
+46 |     fn build(self) -> Element<'a, Self::Message>;
+   = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-11989184547871273360.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+
+error[E0277]: the trait bound `Element<'_, Message, Theme, _>: From<Rule<'a>>` is not satisfied
+  --> peanut_gui_utils/src/styler/rule.rs:47:20
+   |
+47 |             map(r).into()
+   |                    ^^^^ unsatisfied trait bound
+   |
+   = help: the trait `From<iced::widget::Rule<'a>>` is not implemented for `Element<'_, Message, Theme, Renderer<_, _>>`
+   = help: the following other types implement trait `From<T>`:
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<FullButton<'_, Message, Theme, Renderer>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<Tooltip<W, V>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<iced::widget::Opaque<W>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, FullButton<'_, Message>>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, _>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractContainer<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractNotification<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractProgressBar<'_, Message>>`
+           and 8 others
+   = note: required for `iced::widget::Rule<'a>` to implement `Into<Element<'_, Message, Theme, Renderer<_, _>>>`
+   = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-1883257075085204077.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+
+error[E0277]: the trait bound `Element<'_, Message, Theme, _>: From<Rule<'_>>` is not satisfied
+  --> peanut_gui_utils/src/styler/rule.rs:49:15
+   |
+49 |             r.into()
+   |               ^^^^ unsatisfied trait bound
+   |
+   = help: the trait `From<iced::widget::Rule<'_>>` is not implemented for `Element<'_, Message, Theme, Renderer<_, _>>`
+   = help: the following other types implement trait `From<T>`:
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<FullButton<'_, Message, Theme, Renderer>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<Tooltip<W, V>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<iced::widget::Opaque<W>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, FullButton<'_, Message>>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, _>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractContainer<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractNotification<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractProgressBar<'_, Message>>`
+           and 8 others
+   = note: required for `iced::widget::Rule<'_>` to implement `Into<Element<'_, Message, Theme, Renderer<_, _>>>`
+   = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-8627975467367478307.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+
+error[E0277]: the trait bound `Element<'_, Message, Theme, _>: From<Rule<'_>>` is not satisfied
+  --> peanut_gui_utils/src/styler/rule.rs:63:15
+   |
+63 |         value.build()
+   |               ^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `From<iced::widget::Rule<'_>>` is not implemented for `Element<'_, Message, Theme, Renderer<_, _>>`
+   = help: the following other types implement trait `From<T>`:
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<FullButton<'_, Message, Theme, Renderer>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<Tooltip<W, V>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<iced::widget::Opaque<W>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, FullButton<'_, Message>>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, _>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractContainer<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractNotification<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractProgressBar<'_, Message>>`
+           and 8 others
+   = note: required for `iced::widget::Rule<'_>` to implement `Into<Element<'_, Message, Theme, Renderer<_, _>>>`
+note: required by a bound in `AbstractWidget::build`
+  --> peanut_gui_utils/src/styler.rs:41:8
+   |
+39 | pub trait AbstractWidget<'a, T>
+40 | where
+41 |     T: Into<Element<'a, Self::Message>>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `AbstractWidget::build`
+...
+46 |     fn build(self) -> Element<'a, Self::Message>;
+   = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-11989184547871273360.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+
+error[E0277]: the trait bound `Element<'_, Message, Theme, _>: From<_>` is not satisfied
+  --> peanut_gui_utils/src/styler/scrollable.rs:61:20
+   |
+61 |             map(s).into()
+   |                    ^^^^ unsatisfied trait bound
+   |
+   = help: the trait `From<iced::widget::Scrollable<'a, Message, iced::advanced::widget::Element<'_, Message, Theme, iced_renderer::fallback::Renderer<iced_wgpu::Renderer, iced_vello_cpu::Renderer>>>>` is not implemented for `Element<'_, Message, Theme, Renderer<_, _>>`
+   = help: the following other types implement trait `From<T>`:
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<FullButton<'_, Message, Theme, Renderer>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<Tooltip<W, V>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<iced::widget::Opaque<W>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, FullButton<'_, Message>>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, _>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractContainer<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractNotification<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractProgressBar<'_, Message>>`
+           and 8 others
+   = note: required for `Scrollable<'a, Message, _>` to implement `Into<Element<'_, Message, Theme, Renderer<_, _>>>`
+   = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-13760952144607790527.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+
+error[E0277]: the trait bound `Element<'_, Message, Theme, _>: From<_>` is not satisfied
+  --> peanut_gui_utils/src/styler/scrollable.rs:63:15
+   |
+63 |             s.into()
+   |               ^^^^ unsatisfied trait bound
+   |
+   = help: the trait `From<iced::widget::Scrollable<'_, Message, iced::advanced::widget::Element<'_, Message, Theme, iced_renderer::fallback::Renderer<iced_wgpu::Renderer, iced_vello_cpu::Renderer>>>>` is not implemented for `Element<'_, Message, Theme, Renderer<_, _>>`
+   = help: the following other types implement trait `From<T>`:
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<FullButton<'_, Message, Theme, Renderer>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<Tooltip<W, V>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<iced::widget::Opaque<W>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, FullButton<'_, Message>>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, _>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractContainer<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractNotification<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractProgressBar<'_, Message>>`
+           and 8 others
+   = note: required for `Scrollable<'_, Message, _>` to implement `Into<Element<'_, Message, Theme, Renderer<_, _>>>`
+   = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-4579999755702123503.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+
+error[E0277]: the trait bound `Element<'_, Message, Theme, _>: From<_>` is not satisfied
+   --> peanut_gui_utils/src/styler/scrollable.rs:132:15
+    |
+132 |         value.build()
+    |               ^^^^^ unsatisfied trait bound
+    |
+    = help: the trait `From<iced::widget::Scrollable<'_, Message>>` is not implemented for `Element<'_, Message, Theme, Renderer<_, _>>`
+    = help: the following other types implement trait `From<T>`:
+              `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<FullButton<'_, Message, Theme, Renderer>>`
+              `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<Tooltip<W, V>>`
+              `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<iced::widget::Opaque<W>>`
+              `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, FullButton<'_, Message>>>`
+              `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, _>>`
+              `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractContainer<'_, Message>>`
+              `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractNotification<'_, Message>>`
+              `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractProgressBar<'_, Message>>`
+            and 8 others
+    = note: required for `iced::widget::Scrollable<'_, Message>` to implement `Into<Element<'_, Message, Theme, Renderer<_, _>>>`
+note: required by a bound in `AbstractWidget::build`
+   --> peanut_gui_utils/src/styler.rs:41:8
+    |
+ 39 | pub trait AbstractWidget<'a, T>
+ 40 | where
+ 41 |     T: Into<Element<'a, Self::Message>>,
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `AbstractWidget::build`
+...
+ 46 |     fn build(self) -> Element<'a, Self::Message>;
+    = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-11989184547871273360.txt'
+    = note: consider using `--verbose` to print the full type name to the console
+
+error[E0277]: the trait bound `Element<'_, Message, Theme, _>: From<_>` is not satisfied
+  --> peanut_gui_utils/src/styler/slider.rs:68:20
+   |
+68 |             map(s).into()
+   |                    ^^^^ unsatisfied trait bound
+   |
+   = help: the trait `From<Slider<'a, T, Message>>` is not implemented for `Element<'_, Message, Theme, Renderer<_, _>>`
+   = help: the following other types implement trait `From<T>`:
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<FullButton<'_, Message, Theme, Renderer>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<Tooltip<W, V>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<iced::widget::Opaque<W>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, FullButton<'_, Message>>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, _>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractContainer<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractNotification<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractProgressBar<'_, Message>>`
+           and 8 others
+   = note: required for `Slider<'a, T, Message>` to implement `Into<Element<'_, Message, Theme, Renderer<_, _>>>`
+   = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-1883257075085204077.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+
+error[E0277]: the trait bound `Element<'_, Message, Theme, _>: From<_>` is not satisfied
+  --> peanut_gui_utils/src/styler/slider.rs:70:15
+   |
+70 |             s.into()
+   |               ^^^^ unsatisfied trait bound
+   |
+   = help: the trait `From<Slider<'_, T, Message>>` is not implemented for `Element<'_, Message, Theme, Renderer<_, _>>`
+   = help: the following other types implement trait `From<T>`:
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<FullButton<'_, Message, Theme, Renderer>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<Tooltip<W, V>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<iced::widget::Opaque<W>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, FullButton<'_, Message>>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, _>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractContainer<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractNotification<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractProgressBar<'_, Message>>`
+           and 8 others
+   = note: required for `Slider<'_, T, Message>` to implement `Into<Element<'_, Message, Theme, Renderer<_, _>>>`
+   = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-8627975467367478307.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+
+error[E0277]: the trait bound `Element<'_, Message, Theme, _>: From<_>` is not satisfied
+  --> peanut_gui_utils/src/styler/slider.rs:92:15
+   |
+92 |         value.build()
+   |               ^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `From<Slider<'_, T, Message>>` is not implemented for `Element<'_, Message, Theme, Renderer<_, _>>`
+   = help: the following other types implement trait `From<T>`:
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<FullButton<'_, Message, Theme, Renderer>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<Tooltip<W, V>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<iced::widget::Opaque<W>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, FullButton<'_, Message>>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, _>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractContainer<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractNotification<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractProgressBar<'_, Message>>`
+           and 8 others
+   = note: required for `Slider<'_, T, Message>` to implement `Into<Element<'_, Message, Theme, Renderer<_, _>>>`
+note: required by a bound in `AbstractWidget::build`
+  --> peanut_gui_utils/src/styler.rs:41:8
+   |
+39 | pub trait AbstractWidget<'a, T>
+40 | where
+41 |     T: Into<Element<'a, Self::Message>>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `AbstractWidget::build`
+...
+46 |     fn build(self) -> Element<'a, Self::Message>;
+   = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-11989184547871273360.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+
+error[E0277]: the trait bound `Element<'_, Message, Theme, _>: From<Text<'a, Theme>>` is not satisfied
+  --> peanut_gui_utils/src/styler/text.rs:86:20
+   |
+86 |             map(t).into()
+   |                    ^^^^ unsatisfied trait bound
+   |
+   = help: the trait `From<iced::advanced::widget::Text<'a, Theme>>` is not implemented for `Element<'_, Message, Theme, Renderer<_, _>>`
+   = help: the following other types implement trait `From<T>`:
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<FullButton<'_, Message, Theme, Renderer>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<Tooltip<W, V>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<iced::widget::Opaque<W>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, FullButton<'_, Message>>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, _>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractContainer<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractNotification<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractProgressBar<'_, Message>>`
+           and 8 others
+   = note: required for `iced::advanced::widget::Text<'a, Theme>` to implement `Into<Element<'_, Message, Theme, Renderer<_, _>>>`
+   = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-14820726591259193998.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+
+error[E0277]: the trait bound `Element<'_, Message, Theme, _>: From<Text<'_, Theme>>` is not satisfied
+  --> peanut_gui_utils/src/styler/text.rs:88:15
+   |
+88 |             t.into()
+   |               ^^^^ unsatisfied trait bound
+   |
+   = help: the trait `From<iced::advanced::widget::Text<'_, Theme>>` is not implemented for `Element<'_, Message, Theme, Renderer<_, _>>`
+   = help: the following other types implement trait `From<T>`:
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<FullButton<'_, Message, Theme, Renderer>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<Tooltip<W, V>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<iced::widget::Opaque<W>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, FullButton<'_, Message>>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, _>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractContainer<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractNotification<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractProgressBar<'_, Message>>`
+           and 8 others
+   = note: required for `iced::advanced::widget::Text<'_, Theme>` to implement `Into<Element<'_, Message, Theme, Renderer<_, _>>>`
+   = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-16780197344763173133.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+
+error[E0277]: the trait bound `Element<'_, Message, Theme, _>: From<Text<'_, Theme>>` is not satisfied
+   --> peanut_gui_utils/src/styler/text.rs:103:15
+    |
+103 |         value.build()
+    |               ^^^^^ unsatisfied trait bound
+    |
+    = help: the trait `From<iced::advanced::widget::Text<'_, Theme>>` is not implemented for `Element<'_, Message, Theme, Renderer<_, _>>`
+    = help: the following other types implement trait `From<T>`:
+              `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<FullButton<'_, Message, Theme, Renderer>>`
+              `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<Tooltip<W, V>>`
+              `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<iced::widget::Opaque<W>>`
+              `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, FullButton<'_, Message>>>`
+              `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, _>>`
+              `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractContainer<'_, Message>>`
+              `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractNotification<'_, Message>>`
+              `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractProgressBar<'_, Message>>`
+            and 8 others
+    = note: required for `iced::advanced::widget::Text<'_, Theme>` to implement `Into<Element<'_, Message, Theme, Renderer<_, _>>>`
+note: required by a bound in `AbstractWidget::build`
+   --> peanut_gui_utils/src/styler.rs:41:8
+    |
+ 39 | pub trait AbstractWidget<'a, T>
+ 40 | where
+ 41 |     T: Into<Element<'a, Self::Message>>,
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `AbstractWidget::build`
+...
+ 46 |     fn build(self) -> Element<'a, Self::Message>;
+    = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-11989184547871273360.txt'
+    = note: consider using `--verbose` to print the full type name to the console
+
+error[E0277]: the trait bound `Element<'_, Message, Theme, _>: From<_>` is not satisfied
+  --> peanut_gui_utils/src/styler/text_input.rs:37:20
+   |
+37 |             map(t).into()
+   |                    ^^^^ unsatisfied trait bound
+   |
+   = help: the trait `From<iced::widget::TextInput<'a, Message>>` is not implemented for `Element<'_, Message, Theme, Renderer<_, _>>`
+   = help: the following other types implement trait `From<T>`:
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<FullButton<'_, Message, Theme, Renderer>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<Tooltip<W, V>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<iced::widget::Opaque<W>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, FullButton<'_, Message>>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, _>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractContainer<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractNotification<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractProgressBar<'_, Message>>`
+           and 8 others
+   = note: required for `iced::widget::TextInput<'a, Message>` to implement `Into<Element<'_, Message, Theme, Renderer<_, _>>>`
+   = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-13760952144607790527.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+
+error[E0277]: the trait bound `Element<'_, Message, Theme, _>: From<_>` is not satisfied
+  --> peanut_gui_utils/src/styler/text_input.rs:39:15
+   |
+39 |             t.into()
+   |               ^^^^ unsatisfied trait bound
+   |
+   = help: the trait `From<iced::widget::TextInput<'_, Message>>` is not implemented for `Element<'_, Message, Theme, Renderer<_, _>>`
+   = help: the following other types implement trait `From<T>`:
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<FullButton<'_, Message, Theme, Renderer>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<Tooltip<W, V>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<iced::widget::Opaque<W>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, FullButton<'_, Message>>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, _>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractContainer<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractNotification<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractProgressBar<'_, Message>>`
+           and 8 others
+   = note: required for `iced::widget::TextInput<'_, Message>` to implement `Into<Element<'_, Message, Theme, Renderer<_, _>>>`
+   = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-9758222814478143897.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+
+error[E0277]: the trait bound `Element<'_, Message, Theme, _>: From<_>` is not satisfied
+  --> peanut_gui_utils/src/styler/text_input.rs:56:15
+   |
+56 |         value.build()
+   |               ^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `From<iced::widget::TextInput<'_, Message>>` is not implemented for `Element<'_, Message, Theme, Renderer<_, _>>`
+   = help: the following other types implement trait `From<T>`:
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<FullButton<'_, Message, Theme, Renderer>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<Tooltip<W, V>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<iced::widget::Opaque<W>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, FullButton<'_, Message>>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, _>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractContainer<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractNotification<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractProgressBar<'_, Message>>`
+           and 8 others
+   = note: required for `iced::widget::TextInput<'_, Message>` to implement `Into<Element<'_, Message, Theme, Renderer<_, _>>>`
+note: required by a bound in `AbstractWidget::build`
+  --> peanut_gui_utils/src/styler.rs:41:8
+   |
+39 | pub trait AbstractWidget<'a, T>
+40 | where
+41 |     T: Into<Element<'a, Self::Message>>,
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `AbstractWidget::build`
+...
+46 |     fn build(self) -> Element<'a, Self::Message>;
+   = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-11989184547871273360.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+
+error[E0277]: the trait bound `Element<'_, Message, Theme, _>: From<_>` is not satisfied
+  --> peanut_gui_utils/src/styler/track_overlay.rs:53:19
+   |
+53 |             map(w.into()).into()
+   |                   ^^^^ unsatisfied trait bound
+   |
+   = help: the trait `From<Container<'_, Row<iced::advanced::widget::Element<'_, Message, Theme, iced_renderer::fallback::Renderer<iced_wgpu::Renderer, iced_vello_cpu::Renderer>>>, _>>` is not implemented for `Element<'_, Message, Theme, Renderer<_, _>>`
+   = help: the following other types implement trait `From<T>`:
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<FullButton<'_, Message, Theme, Renderer>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<Tooltip<W, V>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<iced::widget::Opaque<W>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, FullButton<'_, Message>>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, _>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractContainer<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractNotification<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractProgressBar<'_, Message>>`
+           and 8 others
+   = note: required for `Container<'_, Row<_>, _>` to implement `Into<Element<'_, Message, Theme, Renderer<_, _>>>`
+   = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-940724846721574986.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+
+error[E0277]: the trait bound `Element<'_, Message, Theme, _>: From<_>` is not satisfied
+  --> peanut_gui_utils/src/styler/track_overlay.rs:55:15
+   |
+55 |             w.into()
+   |               ^^^^ unsatisfied trait bound
+   |
+   = help: the trait `From<Container<'_, Row<iced::advanced::widget::Element<'_, Message, Theme, iced_renderer::fallback::Renderer<iced_wgpu::Renderer, iced_vello_cpu::Renderer>>>, _>>` is not implemented for `Element<'_, Message, Theme, Renderer<_, _>>`
+   = help: the following other types implement trait `From<T>`:
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<FullButton<'_, Message, Theme, Renderer>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<Tooltip<W, V>>`
+             `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<iced::widget::Opaque<W>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, FullButton<'_, Message>>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, _>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractContainer<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractNotification<'_, Message>>`
+             `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractProgressBar<'_, Message>>`
+           and 8 others
+   = note: required for `Container<'_, Row<_>, _>` to implement `Into<Element<'_, Message, Theme, Renderer<_, _>>>`
+   = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-13382983899752467050.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+
+error[E0277]: the trait bound `impl Into<Element<'a, Self::Message>>: Widget<_, Theme, _>` is not satisfied
+   --> peanut_gui_utils/src/styler.rs:102:14
+    |
+102 |             .into()
+    |              ^^^^ unsatisfied trait bound
+    |
+    = help: the trait `iced::advanced::Widget<<Self as AbstractWidget<'a, T>>::Message, Theme, iced_renderer::fallback::Renderer<iced_wgpu::Renderer, iced_vello_cpu::Renderer>>` is not implemented for `impl Into<Element<'a, Self::Message>>`
+    = note: required for `Element<'_, _, Theme, _>` to implement `From<Tooltip<impl Into<Element<'a, Self::Message>>, _>>`
+    = note: required for `Tooltip<impl Into<Element<'a, Self::Message>>, _>` to implement `Into<Element<'_, _, Theme, _>>`
+    = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-17183881990437201245.txt'
+    = note: consider using `--verbose` to print the full type name to the console
+help: consider restricting opaque type `impl Into<Element<'a, Self::Message>>` with trait `Widget`
+    |
+ 95 |         other_content: impl Into<Element<'a, Self::Message>> + iced::advanced::Widget<<Self as styler::AbstractWidget<'a, T>>::Message, iced::Theme, iced_renderer::fallback::Renderer<iced_wgpu::Renderer, iced_vello_cpu::Renderer>>,
+    |                                                              +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+error[E0277]: the trait bound `Position: Widget<_, Theme, _>` is not satisfied
+   --> peanut_gui_utils/src/styler.rs:102:14
+    |
+102 |             .into()
+    |              ^^^^ unsatisfied trait bound
+    |
+    = help: the trait `iced::advanced::Widget<<Self as AbstractWidget<'a, T>>::Message, Theme, iced_renderer::fallback::Renderer<iced_wgpu::Renderer, iced_vello_cpu::Renderer>>` is not implemented for `iced::overlay::Position`
+    = help: the following other types implement trait `iced::advanced::Widget<Message, Theme, Renderer>`:
+              `&mut T` implements `iced::advanced::Widget<Message, Theme, Renderer>`
+              `&str` implements `iced::advanced::Widget<Message, Theme, Renderer>`
+              `Checkbox<'_, Message, Theme, Renderer>` implements `iced::advanced::Widget<Message, Theme, Renderer>`
+              `ComboBox<'_, T, Message, Theme>` implements `iced::advanced::Widget<Message, Theme, Renderer>`
+              `Container<'_, W, Theme>` implements `iced::advanced::Widget<Message, Theme, Renderer>`
+              `Explain<W>` implements `iced::advanced::Widget<Message, Theme, Renderer>`
+              `FullButton<'a, Message, Theme, Renderer>` implements `iced::advanced::Widget<Message, Theme, Renderer>`
+              `Grid<W>` implements `iced::advanced::Widget<Message, Theme, Renderer>`
+            and 43 others
+    = note: required for `Element<'_, _, Theme, _>` to implement `From<Tooltip<impl Into<Element<'a, Self::Message>>, _>>`
+    = note: required for `Tooltip<impl Into<Element<'a, Self::Message>>, _>` to implement `Into<Element<'_, _, Theme, _>>`
+    = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-17183881990437201245.txt'
+    = note: consider using `--verbose` to print the full type name to the console
+
+error[E0277]: the trait bound `Renderer<Renderer, Renderer>: Program` is not satisfied
+  --> peanut_gui_utils/src/util/animating.rs:80:5
+   |
+80 |     animate(init, current_state, view)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `iced::widget::transition::Program` is not implemented for `Renderer<Renderer, Renderer>`
+help: the trait `iced::widget::transition::Program` is implemented for `iced::Animation<I>`
+  --> /home/jacob/.cargo/git/checkouts/iced-3e930cb38a75fe30/1778a67/widget/src/transition.rs:27:1
+   |
+27 | / impl<I> Program for Animation<I>
+28 | | where
+29 | |     I: Float + Clone + Copy + PartialEq + 'static,
+   | |__________________________________________________^
+note: required by a bound in `Transition`
+  --> /home/jacob/.cargo/git/checkouts/iced-3e930cb38a75fe30/1778a67/widget/src/transition.rs:45:8
+   |
+43 | pub struct Transition<'a, Message, W, P>
+44 | where
+45 |     P: Program,
+   |        ^^^^^^^ required by this bound in `Transition`
+   = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-17183881990437201245.txt'
+   = note: consider using `--verbose` to print the full type name to the console
+
+error[E0277]: the trait bound `Renderer<Renderer, Renderer>: Program` is not satisfied in `Transition<'_, Message, Theme, Renderer<_, _>>`
+   --> peanut_gui_utils/src/util/animating.rs:152:5
+    |
+152 | /     animate_with_styler(
+153 | |         || {
+154 | |             Animation::new(false)
+155 | |                 .duration(Duration::from_millis(100))
+...   |
+206 | |         },
+207 | |     )
+    | |_____^ unsatisfied trait bound
+    |
+    = help: within `Transition<'_, Message, Theme, Renderer<_, _>>`, the trait `iced::widget::transition::Program` is not implemented for `Renderer<Renderer, Renderer>`
+help: the trait `iced::widget::transition::Program` is implemented for `iced::Animation<I>`
+   --> /home/jacob/.cargo/git/checkouts/iced-3e930cb38a75fe30/1778a67/widget/src/transition.rs:27:1
+    |
+ 27 | / impl<I> Program for Animation<I>
+ 28 | | where
+ 29 | |     I: Float + Clone + Copy + PartialEq + 'static,
+    | |__________________________________________________^
+note: required because it appears within the type `Transition<'_, Message, Theme, Renderer<_, _>>`
+   --> /home/jacob/.cargo/git/checkouts/iced-3e930cb38a75fe30/1778a67/widget/src/transition.rs:43:12
+    |
+ 43 | pub struct Transition<'a, Message, W, P>
+    |            ^^^^^^^^^^
+note: required by an implicit `Sized` bound in `animate_with_styler`
+   --> peanut_gui_utils/src/util/animating.rs:67:35
+    |
+ 67 | pub fn animate_with_styler<'a, P, E, Message>(
+    |                                   ^ required by the implicit `Sized` requirement on this type parameter in `animate_with_styler`
+    = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-7314619904432810140.txt'
+    = note: consider using `--verbose` to print the full type name to the console
+
+error[E0277]: the trait bound `Element<'_, _, Theme, Renderer<_, _>>: From<_>` is not satisfied
+   --> peanut_gui_utils/src/util/animating.rs:152:5
+    |
+152 | /     animate_with_styler(
+153 | |         || {
+154 | |             Animation::new(false)
+155 | |                 .duration(Duration::from_millis(100))
+...   |
+206 | |         },
+207 | |     )
+    | |_____^ unsatisfied trait bound
+    |
+    = help: the trait `From<Transition<'_, Message, Theme, iced_renderer::fallback::Renderer<iced_wgpu::Renderer, iced_vello_cpu::Renderer>>>` is not implemented for `Element<'_, _, Theme, Renderer<Renderer, _>>`
+    = help: the following other types implement trait `From<T>`:
+              `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<FullButton<'_, Message, Theme, Renderer>>`
+              `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<Tooltip<W, V>>`
+              `iced::advanced::widget::Element<'_, Message, Theme, Renderer>` implements `From<iced::widget::Opaque<W>>`
+              `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, FullButton<'_, Message>>>`
+              `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractButton<'_, Message, _>>`
+              `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractContainer<'_, Message>>`
+              `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractNotification<'_, Message>>`
+              `Element<'_, Message, Theme, Renderer<_, _>>` implements `From<AbstractProgressBar<'_, Message>>`
+            and 8 others
+    = note: required for `Transition<'_, Message, Theme, Renderer<_, _>>` to implement `Into<Element<'_, _, Theme, Renderer<_, _>>>`
+note: required by a bound in `animate_with_styler`
+   --> peanut_gui_utils/src/util/animating.rs:75:8
+    |
+ 67 | pub fn animate_with_styler<'a, P, E, Message>(
+...
+ 75 |     E: Into<Element<'a, Message>>,
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `animate_with_styler`
+    = note: the full name for the type has been written to '/home/jacob/Projects/peanut/target/debug/build/peanut_gui_utils/92155dcc16f8d908/out/peanut_gui_utils-92155dcc16f8d908.long-type-4323942285176752021.txt'
+    = note: consider using `--verbose` to print the full type name to the console
+
+error[E0624]: associated function `new` is private
+  --> peanut_gui_utils/src/marker.rs:25:14
+   |
+25 |     Element::new(Marker {
+   |              ^^^ private associated function
+   |
+  ::: /home/jacob/.cargo/git/checkouts/iced-3e930cb38a75fe30/1778a67/core/src/widget/element.rs:22:5
+   |
+22 |     pub(super) fn new(widget: impl Widget<Message, Theme, Renderer> + 'a) -> Self {
+   |     ----------------------------------------------------------------------------- private associated function defined here
+
+error[E0599]: no method named `as_widget` found for struct `iced::advanced::widget::Element<'a, Message, Theme, Renderer>` in the current scope
+  --> peanut_gui_utils/src/marker.rs:46:22
+   |
+46 |         self.content.as_widget().size()
+   |                      ^^^^^^^^^ method not found in `iced::advanced::widget::Element<'a, Message, Theme, Renderer>`
+
+error[E0599]: no method named `as_widget_mut` found for struct `iced::advanced::widget::Element<'a, Message, Theme, Renderer>` in the current scope
+  --> peanut_gui_utils/src/marker.rs:56:14
+   |
+55 |         self.content
+56 |             .as_widget_mut()
+   |              ^^^^^^^^^^^^^ method not found in `iced::advanced::widget::Element<'a, Message, Theme, Renderer>`
+
+error[E0599]: no method named `as_widget` found for struct `iced::advanced::widget::Element<'a, Message, Theme, Renderer>` in the current scope
+  --> peanut_gui_utils/src/marker.rs:70:22
+   |
+70 |         self.content.as_widget().draw(
+   |                      ^^^^^^^^^ method not found in `iced::advanced::widget::Element<'a, Message, Theme, Renderer>`
+
+error[E0599]: no method named `as_widget_mut` found for struct `iced::advanced::widget::Element<'a, Message, Theme, Renderer>` in the current scope
+  --> peanut_gui_utils/src/marker.rs:91:14
+   |
+90 |         self.content
+91 |             .as_widget_mut()
+   |              ^^^^^^^^^^^^^ method not found in `iced::advanced::widget::Element<'a, Message, Theme, Renderer>`
+
+error[E0599]: no method named `as_widget_mut` found for struct `iced::advanced::widget::Element<'a, Message, Theme, Renderer>` in the current scope
+   --> peanut_gui_utils/src/marker.rs:105:22
+    |
+105 |         self.content.as_widget_mut().update(
+    |                      ^^^^^^^^^^^^^ method not found in `iced::advanced::widget::Element<'a, Message, Theme, Renderer>`
+
+error[E0599]: no method named `as_widget` found for struct `iced::advanced::widget::Element<'a, Message, Theme, Renderer>` in the current scope
+   --> peanut_gui_utils/src/marker.rs:124:22
+    |
+124 |         self.content.as_widget().mouse_interaction(
+    |                      ^^^^^^^^^ method not found in `iced::advanced::widget::Element<'a, Message, Theme, Renderer>`
+
+error[E0599]: no method named `as_widget_mut` found for struct `iced::advanced::widget::Element<'a, Message, Theme, Renderer>` in the current scope
+   --> peanut_gui_utils/src/marker.rs:141:22
+    |
+141 |         self.content.as_widget_mut().overlay(
+    |                      ^^^^^^^^^^^^^ method not found in `iced::advanced::widget::Element<'a, Message, Theme, Renderer>`
+
+Some errors have detailed explanations: E0050, E0063, E0107, E0277, E0308, E0425, E0433, E0560, E0599...
+For more information about an error, try `rustc --explain E0050`.
+error: could not compile `peanut_gui_utils` (lib) due to 132 previous errors

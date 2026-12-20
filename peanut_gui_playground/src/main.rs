@@ -1,9 +1,11 @@
 use std::time::Instant;
 
+use iced::advanced::Widget;
 use iced::widget::{button, column, text};
 use iced::{Element, Subscription, Task, window};
-
-use peanut_gui_utils::ui::{self, Scope, Slot, Store, tracked};
+use peanut_gui_utils::tracking::key::{Scope, Slot};
+use peanut_gui_utils::tracking::tracked::tracked;
+use peanut_gui_utils::ui::{self, Store};
 
 fn main() -> iced::Result {
     iced::application(
@@ -90,9 +92,13 @@ impl Demo {
             content = content.push(self.counter(ids.child("extra")));
         }
 
-        content
-            .push(text(format!("stored entries: {}", self.store.len())))
-            .into()
+        // `Column` holds one child type (`Element` here), so a bare widget has
+        // to be boxed before it is pushed, and `Column` has no `From` impl for
+        // `Element`, so the root is boxed the same way.
+        Widget::_boxed(content.push(Widget::_boxed(text(format!(
+            "stored entries: {}",
+            self.store.len()
+        )))))
     }
 
     /// A reusable component: it only knows the address it was given.
@@ -104,5 +110,6 @@ impl Demo {
             key,
             button(text(format!("clicks: {count}"))).on_press(Message::Clicked(scope)),
         )
+        .into()
     }
 }
